@@ -105,13 +105,17 @@ function mergeMove(src, dst) {
 export function migrateData({ base = baseDir(), old = oldBase(), agent = false, log = (m) => console.error(`[datadir] ${m}`), afterCopy } = {}) {
   const L = layout(base, old);
   const paths = { root: L.root, dir: L.dir, config: L.config, legacy: false, migrated: false };
-  if (existsSync(L.dir)) return paths;
   const hasPrev = isDir(L.prevRoot);
   const hasPrevData = hasPrev && isDir(path.join(L.prevRoot, 'Data'));
   const hasOld = isDir(L.oldDir) || existsSync(L.oldConfig);
   // The folder wins when it holds the data; without data it is only a source once (its MOVED.txt says it has been).
   const fromPrev = hasPrevData || (!hasOld && hasPrev && !existsSync(path.join(L.prevRoot, 'MOVED.txt')));
-  if (!fromPrev && !hasOld) return paths;
+  if (!fromPrev && !hasOld) return paths; // nothing to move from
+  // Only the move's own note says Data/ was made by the move: the app opens its logs in Horizon/Data before this
+  // runs, so a Data/ without a note is the logs' making and the old place still comes across.
+  const moved = existsSync(path.join(L.prevRoot, 'MOVED.txt')) || existsSync(path.join(L.oldDir, 'MOVED.txt'))
+    || existsSync(`${L.oldConfig}.moved`);
+  if (existsSync(L.dir) && moved) return paths;
   const prevData = path.join(L.prevRoot, 'Data');
   const legacy = fromPrev
     ? { ...paths, dir: prevData, config: path.join(prevData, 'settings.json'), legacy: true }
@@ -171,13 +175,16 @@ export function migrateData({ base = baseDir(), old = oldBase(), agent = false, 
       renameSync(models, path.join(L.dir, 'models'));
     } catch (e) { log(`left the speech model in ${models} (it downloads again if needed): ${e.message}`); }
   }
-  if (isDir(from)) {
-    try {
-      const note = fromPrev
-        ? `Horizon now keeps its data in ${L.root}\n(settings are ${L.config}).\n\nThis folder is the copy from before the move,\nkept in case you go back to an older version. You can delete them.\n`
-        : `Horizon now keeps its data in ${L.dir}\n(settings are ${L.config}).\n\nThis folder and ${L.oldConfig} are the copy from before the move,\nkept in case you go back to an older version. You can delete them.\n`;
-      writeFileSync(path.join(from, 'MOVED.txt'), note);
-    } catch (e) { log(`couldn't write MOVED.txt: ${e.message}`); }
+  if (isDir(from) || !fromPrev) {
+    const note = fromPrev
+      ? `Horizon now keeps its data in ${L.root}\n(settings are ${L.config}).\n\nThis folder is the copy from before the move,\nkept in case you go back to an older version. You can delete them.\n`
+      : isDir(from)
+        ? `Horizon now keeps its data in ${L.dir}\n(settings are ${L.config}).\n\nThis folder and ${L.oldConfig} are the copy from before the move,\nkept in case you go back to an older version. You can delete them.\n`
+        : `Horizon now keeps its data in ${L.dir}\n(settings are ${L.config}).\n\n${L.oldConfig} is the copy from before the move,\nkept in case you go back to an older version. You can delete it.\n`;
+    // The note marks the move as done (the next run reads it back). Only settings means no folder to hold it:
+    // it sits beside them instead.
+    const noteAt = isDir(from) ? path.join(from, 'MOVED.txt') : `${L.oldConfig}.moved`;
+    try { writeFileSync(noteAt, note); } catch (e) { log(`couldn't write MOVED.txt: ${e.message}`); }
   }
   log(`moved data to ${to}`);
   return { ...paths, migrated: true };

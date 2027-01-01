@@ -81,6 +81,9 @@ const full = {
   const p = t.run();
   assert.ok(p.migrated); assert.equal(fs.readFileSync(p.config, 'utf8'), settings);
   assert.ok(!fs.existsSync(path.join(t.old, 'sidekick')), 'no old folder appears for MOVED.txt');
+  assert.ok(fs.existsSync(`${t.old}/sidekick.json.moved`), 'the note sits beside the settings instead');
+  const again = t.run();
+  assert.deepEqual([again.migrated, again.legacy], [false, false], 'settings alone do not move twice');
   const u = setup({ 'sidekick/memory.json': memory });
   assert.equal(fs.readFileSync(path.join(u.run().dir, 'memory.json'), 'utf8'), memory);
 }
@@ -228,5 +231,22 @@ const rootFull = {
   const again = t.run();
   assert.equal(again.migrated, false, 'the folder is not copied again');
   assert.deepEqual(fs.readdirSync(path.join(t.home, 'Horizon')), ['Skills']);
+}
+// The app opens its logs in Horizon/Data before the sidecar runs: a Data/ of nothing but logs is the logs'
+// making, not a completed move — the Roamies folder still comes across, its logs alongside the new ones.
+{
+  const t = setupRoot(rootFull);
+  const logsDir = path.join(t.home, 'Horizon', 'Data', 'logs');
+  fs.mkdirSync(logsDir, { recursive: true });
+  fs.writeFileSync(path.join(logsDir, '2026-12-31.log'), 'app start\n');
+  const p = t.run();
+  assert.ok(p.migrated, 'the pre-made logs folder does not count as the move');
+  const H = path.join(t.home, 'Horizon');
+  assert.equal(fs.readFileSync(path.join(H, 'Data', 'memory.json'), 'utf8'), memory);
+  assert.equal(fs.readFileSync(path.join(logsDir, '2026-12-31.log'), 'utf8'), 'app start\n', 'the app’s own log is kept');
+  assert.equal(fs.readFileSync(path.join(logsDir, '2026-11-30.log'), 'utf8'), 'a line\n', 'and the old logs come across');
+  assert.ok(fs.existsSync(path.join(t.prev, 'MOVED.txt')));
+  const again = t.run();
+  assert.deepEqual([again.migrated, again.legacy], [false, false], 'and once moved it stays moved');
 }
 console.log('datadir tests: passed');

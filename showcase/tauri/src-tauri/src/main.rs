@@ -1837,12 +1837,17 @@ fn log_stdio(name: &str) -> Stdio {
         .unwrap_or_else(Stdio::null)
 }
 
-/// Where the app's own logs go: ~/Horizon/Data/logs. Until the sidecar has moved old data out of ~/.gg (datadir.mjs),
-/// they stay in ~/.gg, so creating the new folder here never makes that move think it's already done.
+/// Where the app's own logs go: ~/Horizon/Data/logs. Until the sidecar has moved old data out of the old place
+/// (datadir.mjs), they stay there — the pre-Roamies ~/.gg or the Roamies folder it replaces — so creating the new
+/// folder here never makes that move think it's already done.
 fn log_path(home: &std::path::Path, name: &str) -> Option<PathBuf> {
     let data = home.join("Horizon").join("Data");
     let old = home.join(".gg");
-    if !data.exists() && (old.join("sidekick").exists() || old.join("sidekick.json").exists()) {
+    let pending = old.join("sidekick").exists()
+        || old.join("sidekick.json").exists()
+        || home.join("Roamies").join("Data").exists();
+    if !data.exists() && pending {
+        std::fs::create_dir_all(&old).ok()?; // a machine with only the Roamies folder may not have ~/.gg yet
         return Some(old.join(name));
     }
     let logs = data.join("logs");
@@ -2288,6 +2293,11 @@ mod tests {
         let logs = home.join("Horizon").join("Data").join("logs");
         assert_eq!(log_path(&home, "sidekick.log"), Some(logs.join("sidekick.log")), "after the move");
         assert!(logs.is_dir(), "the logs folder is made");
+        // The Roamies folder counts as old data too (what Base-1 left behind): its move hasn't happened yet either.
+        let roam = home.join("roamies-home");
+        std::fs::create_dir_all(roam.join("Roamies").join("Data")).unwrap();
+        assert_eq!(log_path(&roam, "sidekick.log"), Some(roam.join(".gg").join("sidekick.log")), "the Roamies folder not moved yet");
+        assert!(!roam.join("Horizon").exists(), "and Data/ isn't created early for it either");
         let fresh = home.join("fresh");
         std::fs::create_dir_all(&fresh).unwrap();
         assert_eq!(log_path(&fresh, "sidekick-voice.log"), Some(fresh.join("Horizon").join("Data").join("logs").join("sidekick-voice.log")), "a fresh install");
