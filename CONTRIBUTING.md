@@ -8,8 +8,8 @@ With Rust, Node.js 22+, the [Tauri prerequisites](https://v2.tauri.app/start/pre
 the Xcode Command Line Tools installed:
 
 ```bash
-git clone https://github.com/Skillzware/Base-1.git
-cd Base-1/showcase/tauri
+git clone https://github.com/Skillzware/Horizon.git
+cd Horizon/showcase/tauri
 (cd sidecar && npm ci && npm test)
 ./build.sh dev        # debug build
 ./build.sh            # release bundle for this OS

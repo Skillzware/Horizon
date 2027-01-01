@@ -715,7 +715,7 @@ impl Voice {
 
     fn set_wake_hold(&mut self, on: bool) {
         if self.wake_on && on != self.wake_hold {
-            log(if on { "wake: paused while Roamies answers" } else { "wake: resumed" });
+            log(if on { "wake: paused while Horizon answers" } else { "wake: resumed" });
         }
         self.wake_hold = on;
         if on {
@@ -866,7 +866,7 @@ impl Voice {
                 Some("wake") => self.set_wake(msg.get("on").and_then(Value::as_bool) == Some(true)),
                 Some("wake_name") => {
                     let ok = self.wake.set_name(msg.get("word").and_then(Value::as_str));
-                    log(if !ok { "wake name refused" } else if self.wake.custom().is_some() { "wake name: custom" } else { "wake name: Roamies" });
+                    log(if !ok { "wake name refused" } else if self.wake.custom().is_some() { "wake name: custom" } else { "wake name: Horizon" });
                 }
                 // Roamies is answering or speaking: don't listen for the phrase (it mustn't wake itself).
                 Some("wake_hold") => self.set_wake_hold(msg.get("on").and_then(Value::as_bool) == Some(true)),
@@ -1190,13 +1190,13 @@ mod tests {
         assert_eq!(v.phase, Phase::Wake);
         assert!(v.source.is_some(), "the mic is open for the phrase");
         let job = heard_something(&mut v, &jobs);
-        v.handle(Ev::Text { take: job.take, text: "Hey Base, what time".into(), last: false, wake: true });
+        v.handle(Ev::Text { take: job.take, text: "Hey Horizon, what time".into(), last: false, wake: true });
         assert_eq!(v.phase, Phase::HandsFree);
         assert!(v.woke);
         assert_eq!(v.best, "what time");
         assert!(v.source.is_some(), "the same mic carries on into the take");
         // Live reads cover the phrase too; it comes off, also when a later reading of it no longer matches.
-        v.on_text(v.take, "Hey Base, what time is it".into(), false);
+        v.on_text(v.take, "Hey Horizon, what time is it".into(), false);
         assert_eq!(v.best, "what time is it");
         v.toggle();
         v.tail_until = Some(0.0);

@@ -1,6 +1,6 @@
-// The agent's own cursor. While Base-1 controls another app (the sidecar's "hands" events), a soft periwinkle
+// The agent's own cursor. While Horizon controls another app (the sidecar's "hands" events), a soft periwinkle
 // arrow glides to where each step lands, taps with a ripple, ticks on a scroll and shows a typing chip — and a
-// "Base-1 is controlling · Stop" pill offers the way out. The arrow rides over the real cursor when hands borrow
+// "Horizon is controlling · Stop" pill offers the way out. The arrow rides over the real cursor when hands borrow
 // it, so the two read as one; when a step lands without the real cursor moving, the arrow goes there on its own.
 // API (host.js): begin(at) / at(x, y, what, opts) / end() / hit(x, y) / rects() / send. hit and rects are in
 // this overlay's CSS px: the Stop button stays clickable even while every other click passes through to the app
@@ -52,7 +52,7 @@
     '<div class="ac-burst"><i class="ac-ring"></i>' +
     '<svg class="ac-tick" viewBox="0 0 18 18"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
     '<div class="ac-tag"><span class="ac-verb"></span><span class="ac-dots"><i></i><i></i><i></i></span></div>' +
-    '<div class="ac-chip"><i class="ac-dot"></i><span>Base-1 is controlling</span><button class="ac-stop" type="button">Stop</button></div>';
+    '<div class="ac-chip"><i class="ac-dot"></i><span>Horizon is controlling</span><button class="ac-stop" type="button">Stop</button></div>';
   const mount = () => { if (!el.isConnected) document.body.append(el); };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 

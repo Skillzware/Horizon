@@ -4,7 +4,7 @@
 // the name alone in a sentence never wakes it.
 
 const GREETINGS: [&str; 5] = ["hey", "hi", "hay", "heya", "hiya"];
-const DEFAULT_NAMES: [&str; 1] = ["base"];
+const DEFAULT_NAMES: [&str; 1] = ["horizon"];
 
 pub struct WakeWord {
     names: Vec<String>,
@@ -186,22 +186,22 @@ mod tests {
     fn the_phrase_and_its_near_misses() {
         let w = WakeWord::default();
         for (text, want) in [
-            ("Hey Base", Some("")),
-            ("Hey Base, open Safari.", Some("open Safari.")),
-            ("hey base open safari", Some("open safari")),
-            ("Hey, Base.", Some("")),
-            ("Hi Base what time is it?", Some("what time is it?")),
-            ("That's it. Hey Base, open Mail", Some("open Mail")),
-            ("HEY BASE! What's on today?", Some("What's on today?")),
-            ("Hey Base\u{2019} open notes", Some("open notes")),
+            ("Hey Horizon", Some("")),
+            ("Hey Horizon, open Safari.", Some("open Safari.")),
+            ("hey horizon open safari", Some("open safari")),
+            ("Hey, Horizon.", Some("")),
+            ("Hi Horizon what time is it?", Some("what time is it?")),
+            ("That's it. Hey Horizon, open Mail", Some("open Mail")),
+            ("HEY HORIZON! What's on today?", Some("What's on today?")),
+            ("Hey Horizon\u{2019} open notes", Some("open notes")),
             ("Hey Bass", None),
             ("Hey Basecamp", None),
-            ("Base is great", None),
-            ("I told him hey Base", None),
-            ("Um hey Base, open Mail", Some("open Mail")),
-            ("Okay, hi Base", Some("")),
-            ("The hey Base what time is it", Some("what time is it")),
-            ("So I said hey Base", None),
+            ("Horizon is great", None),
+            ("I told him hey Horizon", None),
+            ("Um hey Horizon, open Mail", Some("open Mail")),
+            ("Okay, hi Horizon", Some("")),
+            ("The hey Horizon what time is it", Some("what time is it")),
+            ("So I said hey Horizon", None),
             ("Hey there", None),
             ("Hey", None),
             ("Hey. Roamies", None),
@@ -245,7 +245,7 @@ mod tests {
         check(&w, "Hey Nora", None);
         assert!(w.set_name(Some("")));
         assert_eq!(w.custom(), None);
-        check(&w, "Hey Base, open Mail", Some("open Mail"));
+        check(&w, "Hey Horizon, open Mail", Some("open Mail"));
         check(&w, "Hey Jarvis", None);
         assert!(w.set_name(None));
     }

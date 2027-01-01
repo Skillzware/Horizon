@@ -19,7 +19,7 @@
   --t-head: 15px; --t-body: 13px; --t-small: 11.5px;
   /* Motion: the glide down from the island when it opens, and back up when it closes (main.rs waits --shut). */
   --open: 400ms; --shut: 150ms;
-  /* Base-1: the dynamic island's world — black-blue glass, blue light on both sides, no LED green. */
+  /* Horizon: the dynamic island's world — black-blue glass, blue light on both sides, no LED green. */
   --bg: #05070f;
   --panel: #0b1226;
   --ink: #f2f6ff;
@@ -143,6 +143,13 @@ html, body { height: 100%; background: transparent; }
 .led { border-radius: 50%; background: rgba(126, 160, 220, 0.4); }
 .led.on { background: var(--accent-hi); box-shadow: 0 0 8px rgba(77, 141, 255, 0.9), 0 0 18px rgba(111, 214, 255, 0.4); }
 @keyframes led-blink { 50% { background: rgba(126, 160, 220, 0.4); box-shadow: none; } }
+/* The header's status light is Horizon itself: the gradient cursor with its line eyes — dim at rest, glowing
+   while ready, pulsing while it works. The account and row lights stay dots. */
+.who .led { width: 15px; height: 16px; border-radius: 0; box-shadow: none; background: url("../assets/cursor-eyes.png") center / contain no-repeat; opacity: 0.5; filter: drop-shadow(0 0 5px rgba(77, 141, 255, 0.45)); }
+.who .led.on { box-shadow: none; opacity: 1; filter: drop-shadow(0 0 8px rgba(77, 141, 255, 0.9)) drop-shadow(0 0 18px rgba(111, 214, 255, 0.4)); }
+.who .led.busy { box-shadow: none; opacity: 1; filter: drop-shadow(0 0 8px rgba(77, 141, 255, 0.9)); }
+@media (prefers-reduced-motion: no-preference) { .who .led.busy { animation: led-pulse 0.9s ease-in-out infinite; } }
+@keyframes led-pulse { 50% { opacity: 0.3; transform: scale(0.85); } }
 /* The title's glow, recoloured for the island's blue. */
 .who h1 { text-shadow: none; }
 /* The scrollbar: a slim rounded capsule, never over the text. */
@@ -182,7 +189,7 @@ html, body { height: 100%; background: transparent; }
 .actions .btn.primary:disabled { --bc: rgba(255, 255, 255, 0.07); --fill: transparent; color: rgba(242, 246, 255, 0.35); }
 .actions .btn.wide { flex: 1 1 100%; }
 
-/* ---------- header: flat on the island's glass, Base-1 big on Home ---------- */
+/* ---------- header: flat on the island's glass, Horizon big on Home ---------- */
 /* Part of the island itself — no capsule inside the capsule: just a row on the black glass with a
    hairline under it. Nothing else. */
 .head {
@@ -195,7 +202,7 @@ html, body { height: 100%; background: transparent; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-/* Home keeps its big Base-1 on the left: the title grows into the island's headline there, and settles
+/* Home keeps its big Horizon on the left: the title grows into the island's headline there, and settles
    back to normal size on every other section. */
 .frame[data-tab="home"] .who h1 { font-size: 32px; letter-spacing: -0.03em; text-shadow: none; }
 .head-text { min-width: 0; flex: 1; display: grid; }

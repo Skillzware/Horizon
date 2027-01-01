@@ -28,7 +28,7 @@
   // ---------- look ----------
   const INK = '#dcfff6', ACCENT = '#78ffe2';
   // The LED levels JARVIS is drawn in (12-sidekick.js), level 0 never drawn here: the capsule is the dark.
-  // The lens paints Base-1's own blue, so the capsule shows the same face as the panel and the cursor.
+  // The lens paints Horizon's own blue, so the capsule shows the same face as the panel and the cursor.
   const PAL = [null, 'rgb(17,48,112)', 'rgb(45,118,242)', 'rgb(118,170,255)', 'rgb(216,236,255)'];
   const L = PAL.length - 1;
   // Fillet where the capsule meets the top edge, flowing into the screen like the notch's own corners.
@@ -266,7 +266,7 @@
   sr.setAttribute('role', 'status');
   const announce = (t) => { sr.textContent = ''; setTimeout(() => { sr.textContent = String(t ?? '').replace(/\*\*|__|`|^#+\s*/gm, ''); }, 60); };
   el.innerHTML = '<div class="nc-skin" aria-hidden="true"><i class="nc-glow l"></i><i class="nc-glow r"></i></div>'
-    + '<div class="nc-row"><span class="nc-mark">Base-1</span><canvas class="nc-globe" aria-hidden="true"></canvas>'
+    + '<div class="nc-row"><span class="nc-mark">Horizon</span><canvas class="nc-globe" aria-hidden="true"></canvas>'
     + '<div class="nc-status"><canvas class="nc-wave" aria-hidden="true"></canvas><span class="nc-label"></span></div></div>'
     + '<div class="nc-body"><div class="nc-trail" hidden></div><p class="nc-text"></p><div class="nc-choices" hidden></div><div class="nc-rate" hidden></div></div>';
   // The goo: blurred, then its alpha thresholded, so shapes that touch melt into one (metaballs). The notch, a tongue,
@@ -886,8 +886,8 @@
   R.notch = {
     enabled: false,
     get style() { return drop() ? 'drop' : 'spread'; },
-    // The name on the capsule: the look's own (Base-1). It sits on the left of the island while it listens.
-    set name(v) { $('.nc-mark').textContent = String(v || 'Base-1'); if (st.open) apply(shape); },
+    // The name on the capsule: the look's own (Horizon). It sits on the left of the island while it listens.
+    set name(v) { $('.nc-mark').textContent = String(v || 'Horizon'); if (st.open) apply(shape); },
     // The look in the lens: 'jarvis', a person ('anime', 'sarah', 'adrian', 'rita', 'ultren', 'glayos'), or 'classic' (the Roamie blob).
     set look(v) { st.look = String(v || 'jarvis'); jst.swing = null; },
     set style(v) {

@@ -820,7 +820,7 @@ fn show_panel(app: &AppHandle, rect: Option<tauri::Rect>, toggle: bool) {
         Some(w) => w,
         None => {
             let b = WebviewWindowBuilder::new(app, PANEL_LABEL, WebviewUrl::App("panel/index.html".into()))
-                .title("Base-1")
+                .title("Horizon")
                 .inner_size(PANEL_W, PANEL_H)
                 .resizable(false)
                 .maximizable(false)
@@ -977,7 +977,7 @@ fn open_onboarding(app: &AppHandle, mode: Option<&str>) {
     }
     let url = if chat { "onboarding/index.html?mode=chat" } else { "onboarding/index.html" };
     let mut b = WebviewWindowBuilder::new(app, ONBOARDING_LABEL, WebviewUrl::App(url.into()))
-        .title(if chat { "Get to know you" } else { "Welcome to Base-1" })
+        .title(if chat { "Get to know you" } else { "Welcome to Horizon" })
         .inner_size(780.0, 540.0)
         .resizable(false)
         .maximizable(false)
@@ -1339,7 +1339,7 @@ fn build_overlays(app: &AppHandle) -> tauri::Result<()> {
         #[cfg(not(target_os = "linux"))]
         let unmanaged = false;
         let b = WebviewWindowBuilder::new(app, label, WebviewUrl::App("desktop.html".into()))
-            .title("Base-1")
+            .title("Horizon")
             .visible(!unmanaged)
             .transparent(true)
             .decorations(false)
@@ -1811,8 +1811,8 @@ fn fallback_menu(app: &AppHandle, status: &str) {
     set_menu(app, &[
         json!({ "id": "status", "label": status, "enabled": false }),
         json!({ "sep": true }),
-        json!({ "id": "restart", "label": "Restart Base-1" }),
-        json!({ "id": "quit", "label": "Quit Base-1" }),
+        json!({ "id": "restart", "label": "Restart Horizon" }),
+        json!({ "id": "quit", "label": "Quit Horizon" }),
     ]);
 }
 
@@ -1837,10 +1837,10 @@ fn log_stdio(name: &str) -> Stdio {
         .unwrap_or_else(Stdio::null)
 }
 
-/// Where the app's own logs go: ~/Roamies/Data/logs. Until the sidecar has moved old data out of ~/.gg (datadir.mjs),
+/// Where the app's own logs go: ~/Horizon/Data/logs. Until the sidecar has moved old data out of ~/.gg (datadir.mjs),
 /// they stay in ~/.gg, so creating the new folder here never makes that move think it's already done.
 fn log_path(home: &std::path::Path, name: &str) -> Option<PathBuf> {
-    let data = home.join("Roamies").join("Data");
+    let data = home.join("Horizon").join("Data");
     let old = home.join(".gg");
     if !data.exists() && (old.join("sidekick").exists() || old.join("sidekick.json").exists()) {
         return Some(old.join(name));
@@ -1872,7 +1872,7 @@ fn login_item(app: &AppHandle, set: Option<bool>) {
     #[cfg(target_os = "macos")]
     let (supported, on, approval) = {
         use objc2_service_management::{SMAppService, SMAppServiceStatus};
-        let in_apps = exe_s.starts_with("/Applications/") || exe_s.contains("/Applications/Roamies.app/");
+        let in_apps = exe_s.starts_with("/Applications/") || exe_s.contains("/Applications/Horizon.app/");
         if !objc2::available!(macos = 13.0) || !installed || !in_apps {
             (false, false, false)
         } else {
@@ -1899,11 +1899,12 @@ fn login_item(app: &AppHandle, set: Option<bool>) {
             (false, false, false)
         } else {
             match set {
-                Some(true) => { let v = format!("\"{}\"", exe.display()); reg(&["add", KEY, "/v", "Roamies", "/t", "REG_SZ", "/d", &v, "/f"]); }
-                Some(false) => { reg(&["delete", KEY, "/v", "Roamies", "/f"]); }
+                Some(true) => { let v = format!("\"{}\"", exe.display()); reg(&["add", KEY, "/v", "Horizon", "/t", "REG_SZ", "/d", &v, "/f"]); reg(&["delete", KEY, "/v", "Roamies", "/f"]); }
+                Some(false) => { reg(&["delete", KEY, "/v", "Horizon", "/f"]); reg(&["delete", KEY, "/v", "Roamies", "/f"]); }
                 None => {}
             }
-            (true, reg(&["query", KEY, "/v", "Roamies"]), false)
+            // On if either name is there, so an entry made before the rename still counts.
+            (true, reg(&["query", KEY, "/v", "Horizon"]) || reg(&["query", KEY, "/v", "Roamies"]), false)
         }
     };
     #[cfg(target_os = "linux")]
@@ -2154,12 +2155,12 @@ fn main() {
                 app.set_menu(Menu::default(app.handle())?)?;
             }
 
-            let starting = MenuItem::with_id(app, "status", "Starting Roamies…", false, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit Base-1", true, None::<&str>)?;
+            let starting = MenuItem::with_id(app, "status", "Starting Horizon…", false, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit Horizon", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&starting, &quit])?;
             // Left click opens the panel; right click shows the short menu.
             let mut tray = TrayIconBuilder::with_id("roamies")
-                .tooltip("Base-1")
+                .tooltip("Horizon")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, e| {
@@ -2197,7 +2198,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to run Roamies")
+        .expect("failed to run Horizon")
         .run(|_, e| match e {
             // The last window going away (the panel closing) only hides Base: it stays up in the tray and a
             // turn still going keeps going (#hide-keeps-working). Only Quit stops the work, and it sets
@@ -2282,14 +2283,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(home.join(".gg").join("sidekick")).unwrap();
         assert_eq!(log_path(&home, "sidekick.log"), Some(home.join(".gg").join("sidekick.log")), "old data not moved yet");
-        assert!(!home.join("Roamies").exists(), "and Data/ isn't created early");
-        std::fs::create_dir_all(home.join("Roamies").join("Data")).unwrap();
-        let logs = home.join("Roamies").join("Data").join("logs");
+        assert!(!home.join("Horizon").exists(), "and Data/ isn't created early");
+        std::fs::create_dir_all(home.join("Horizon").join("Data")).unwrap();
+        let logs = home.join("Horizon").join("Data").join("logs");
         assert_eq!(log_path(&home, "sidekick.log"), Some(logs.join("sidekick.log")), "after the move");
         assert!(logs.is_dir(), "the logs folder is made");
         let fresh = home.join("fresh");
         std::fs::create_dir_all(&fresh).unwrap();
-        assert_eq!(log_path(&fresh, "sidekick-voice.log"), Some(fresh.join("Roamies").join("Data").join("logs").join("sidekick-voice.log")), "a fresh install");
+        assert_eq!(log_path(&fresh, "sidekick-voice.log"), Some(fresh.join("Horizon").join("Data").join("logs").join("sidekick-voice.log")), "a fresh install");
         let _ = std::fs::remove_dir_all(&home);
     }
 }

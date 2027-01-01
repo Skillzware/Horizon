@@ -1,11 +1,11 @@
 {
   "name": "roamies-sidekick",
-  "description": "The Roamies agent: a Node sidecar for the Roamies desktop app",
+  "description": "The Horizon agent: a Node sidecar for the Horizon desktop app",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Skillzware/Base-1.git",
+    "url": "https://github.com/Skillzware/Horizon.git",
     "directory": "showcase/tauri/sidecar"
   },
   "type": "module",

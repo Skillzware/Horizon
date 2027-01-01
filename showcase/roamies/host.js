@@ -27,7 +27,7 @@
     hide: () => invoke('buddy', { msg: { on: false } }).catch(() => {}),
   };
   window.__roamieBuddy = (m) => { Roamie.wake?.(); Roamie.buddy.onEvent?.(m); };
-  // handsBusy: Roamies is acting in another app (it may take the real cursor), so clicks always go through.
+  // handsBusy: Horizon is acting in another app (it may take the real cursor), so clicks always go through.
   let hot = null, cursor = null, handsBusy = false;
   // A pinned Roamie: the request last applied, so a screen size or scale change puts it back on the right corner.
   let pinAsk = null;
@@ -40,7 +40,7 @@
     Roamie.ink?.ptr(x, y);
     Roamie.askBar?.ptr(x, y);
     const h = Roamie.ptr(x, y, t);
-    // While Base-1 controls another app every click goes through — except onto its own Stop pill.
+    // While Horizon controls another app every click goes through — except onto its own Stop pill.
     setHot(!Roamie.game && ((h && !handsBusy) || !!Roamie.agentCursor?.hit?.(x, y)));
   };
   // The shell only sends the cursor when it moves, but what's under a resting cursor can change (an Allow button
@@ -94,8 +94,8 @@
   const field = document.createElement('input');
   Object.assign(field.style, { position: 'fixed', left: '0', top: '0', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none' });
   // Its name is its look's (the sidecar's LOOKS).
-  const NAMES = { jarvis: 'Base-1' };
-  field.setAttribute('aria-label', 'Message for Base-1');
+  const NAMES = { jarvis: 'Horizon' };
+  field.setAttribute('aria-label', 'Message for Horizon');
   field.autocomplete = 'off'; field.spellcheck = false;
   document.addEventListener('DOMContentLoaded', () => document.body.appendChild(field));
   if (document.body) document.body.appendChild(field);
@@ -214,7 +214,7 @@
   const MOODS = { hype: 'happy', wave: 'happy', upset: 'annoyed', remind: 'concerned', motivate: 'determined' };
   // Notch mode (notch.js): the turn plays in the capsule at the notch instead of beside the cursor.
   // Voice mode (⌃⌥) always plays there too, whatever the setting: the Mac-style island pops out for the
-  // take with the Base-1 mark and the live waveform, and folds back in when it's done. Type-to-ask opens
+  // take with the Horizon mark and the live waveform, and folds back in when it's done. Type-to-ask opens
   // its typing box there too (typeCap). Each stays on for the whole turn; notch.js calls _onClose when the
   // capsule really goes away, which drops the flags again.
   let voiceCap = false, typeCap = false;
@@ -224,8 +224,30 @@
   const N = () => Roamie.notch;
   if (Roamie.notch) {
     Roamie.notch._busy = () => responding;
-    Roamie.notch._onClose = () => { voiceCap = false; typeCap = false; };
+    Roamie.notch._onClose = () => { voiceCap = false; typeCap = false; speakOff(); };
   }
+  // The speak circle (desktop.html #speak): while the mic is open it sits where the island is — a plain circle
+  // on the gradient with Horizon's cursor in it — and the capsule hides behind it (body.speak). It leaves the
+  // moment there is a reply to show (final), nothing was heard (idle), an error, or the agent starts.
+  // Looked up on use: the page always has the element, but the tests run this file without one.
+  let speakEl = null;
+  const speak = () => (speakEl ||= document.getElementById?.('speak') || null);
+  const speakOn = () => {
+    const el = speak();
+    if (!el) return;
+    const r = N().rect();
+    if (r) { el.style.left = `${Math.round(r[0] + r[2] / 2)}px`; el.style.top = `${Math.max(25, Math.round(r[1] + r[3] / 2))}px`; }
+    el.classList.add('on');
+    document.body.classList.add('speak');
+  };
+  const speakOff = () => {
+    const el = speak();
+    if (!el) return;
+    el.classList.remove('on');
+    document.body.classList.remove('speak');
+  };
+  // The mic level swells the circle a little while it listens.
+  const speakLevel = (v) => speak()?.style.setProperty('--spk', String(1 + Math.max(0, Math.min(1, +v || 0)) * 0.12));
   const toolWords = (anim) => {
     if (anim.tool === 'web') return webStatus(anim);
     const w = [anim.label, anim.detail].filter(Boolean).join(' ');
@@ -252,7 +274,7 @@
     autoListen = me;
   }
 
-  // Wake word: once a reply has been typed out and said, the sidecar may listen for "Hey Roamies" again.
+  // Wake word: once a reply has been typed out and said, the sidecar may listen for "Hey Horizon" again.
   let saidWatch = null;
   function reportSaid(rid) {
     clearInterval(saidWatch);
@@ -339,6 +361,7 @@
     switch (e.type) {
       case 'start':
         dropAutoListen();
+        speakOff();
         // A new request supersedes an answer that was sent away: drop what it never showed.
         away = false; awayText = ''; awayEnd = null;
         // A new request: no tool of an earlier one is still running, whatever was missed (a cut-off call). Its tag
@@ -491,6 +514,7 @@
         break;
       case 'error':
         dropAutoListen();
+        speakOff();
         responding = false;
         a.working?.(false);
         if (agentish) { agentish = false; Roamie.agentHome?.hatchOff(); }
@@ -531,6 +555,7 @@
         thought?.end(); thought = null;
         if (a.visible) a.hide();
         N().listen();
+        speakOn();
         Roamie.sfx?.play('listen');
         return;
       }
@@ -544,16 +569,18 @@
       }
       listen = a.listen({ placeholder: m.mode === 'handsfree' ? 'Listening… tap again to send' : 'Listening…' });
     } else if (m.type === 'partial') { listen?.set(m.text); if (notchOn()) N().heard(m.text); }
-    else if (m.type === 'level') { listen?.level(m.v); if (notchOn()) N().level(m.v); }
+    else if (m.type === 'level') { listen?.level(m.v); if (notchOn()) N().level(m.v); speakLevel(m.v); }
     else if (m.type === 'state' && m.state === 'processing') listen?.processing();
     else if (m.type === 'final') {
       heardText = true;
       if (notchOn()) { N().heard(m.text); N().think(); }
+      speakOff(); // the island opens with what was heard: the circle gives it the place back
       // Keep what was heard on screen until the agent starts thinking.
       if (listen) { listen.set(m.text).processing(); heard = listen; listen = null; }
       Roamie.sfx?.play('heard');
     } else if (m.type === 'state' && m.state === 'idle') {
       // Nothing was heard (or it was cancelled): no answer is coming for that talk.
+      speakOff();
       if (m.cancelled || !heardText) { waveTurn = false; if (notchOn() && !responding && !ask) N().close(); }
       // Heard, but no turn ever started (or it never ended): don't leave 'Thinking' up for good.
       // Only for this take: a newer one (talking again within the 20 s) keeps its capsule.
@@ -582,6 +609,7 @@
     endTalk(); listen?.close(); listen = null;
     if (a?.visible) a.hide({ instant: true });
     Roamie.notch?.close();
+    speakOff();
     if (held) return;
     held = { q: [], t: setTimeout(flush, 150) };
     addEventListener('resize', () => requestAnimationFrame(() => requestAnimationFrame(flush)), { once: true });
@@ -613,7 +641,7 @@
     if (m.kind === 'speech') { if (away) return; Roamie.voiceOut?.handle(m); return; } // plays on, even while it changes screens — unless it was sent away
     if (m.kind === 'volume') { Roamie.voiceOut?.setVolume(m.v); if (Roamie.sfx) Roamie.sfx.volume = m.v; return; }
     if (held) { held.q.push(m); return; }
-    if (m.kind === 'notch') { if (Roamie.notch) { Roamie.notch.enabled = !!m.on; if (m.style) Roamie.notch.style = m.style; if (m.skin) Roamie.notch.skin = m.skin; if (!m.on) Roamie.notch.close(); } return; }
+    if (m.kind === 'notch') { if (Roamie.notch) { Roamie.notch.enabled = !!m.on; if (m.style) Roamie.notch.style = m.style; if (m.skin) Roamie.notch.skin = m.skin; if (!m.on) { Roamie.notch.close(); speakOff(); } } return; }
     if (m.kind === 'sound') { if (Roamie.sfx) Roamie.sfx.enabled = m.on; return; }
     if (m.kind === 'size') { for (const t of Roamie.tiles ?? []) t.creature.setForm?.(m.size); return; }
     if (m.kind === 'look') {

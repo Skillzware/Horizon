@@ -1,4 +1,4 @@
-/* Setup guide. The same world as the panel: Base-1's black-blue glass — Jupiter (futuristic display face,
+/* Setup guide. The same world as the panel: Horizon's black-blue glass — Jupiter (futuristic display face,
    GNU/GPL via Fonts2u — note in fonts/) for everything, dot-matrix Doto kept behind it as fallback, and every
    tile, button, key and field a rounded capsule with a hairline border. */
 @font-face {
@@ -43,7 +43,7 @@
 }
 
 :root {
-  /* Base-1: the dynamic island's world — black-blue glass, blue light, no LED green (same tokens as panel.css). */
+  /* Horizon: the dynamic island's world — black-blue glass, blue light, no LED green (same tokens as panel.css). */
   --bg: #05070f;
   --panel: #0b1226;
   --ink: #f2f6ff;

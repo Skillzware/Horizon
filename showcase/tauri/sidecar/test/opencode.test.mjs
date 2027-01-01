@@ -43,7 +43,7 @@ assert.ok(init.capabilities.tools, 'it offers tools');
 notify('notifications/initialized');
 
 // Three tools: two read-only, and ask deliberately unmarked (it runs OpenCode's own agent, which can
-// edit files and run commands, so Base-1 confirms every call).
+// edit files and run commands, so Horizon confirms every call).
 const { tools } = await call('tools/list', {});
 assert.deepEqual(tools.map((t) => t.name), ['status', 'sessions', 'ask']);
 for (const t of tools) assert.ok(t.description?.length > 10, `${t.name} says what it does`);

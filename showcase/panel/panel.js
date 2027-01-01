@@ -229,11 +229,11 @@
     const u = state.update, b = $('head-update'), v = u.available;
     const fresh = u.result?.ok && Date.now() - (u.result.at ?? 0) < FRESH;
     const [label, aria, kind, off] =
-      u.done ? ['Done', `Base-1 ${u.done} is installed. Restarting`, 'ghost', true]
-      : u.installing ? ['Updating…', `Installing Base-1 ${v}`, 'ghost', true]
-      : v ? (u.page ? [`Get ${v}`, `Open the download page for Base-1 ${v}`, 'primary', false] : [`Update to ${v}`, `Install Base-1 ${v} and restart`, 'primary', false])
+      u.done ? ['Done', `Horizon ${u.done} is installed. Restarting`, 'ghost', true]
+      : u.installing ? ['Updating…', `Installing Horizon ${v}`, 'ghost', true]
+      : v ? (u.page ? [`Get ${v}`, `Open the download page for Horizon ${v}`, 'primary', false] : [`Update to ${v}`, `Install Horizon ${v} and restart`, 'primary', false])
       : u.checking ? ['Checking…', 'Checking for updates', 'ghost', true]
-      : fresh ? ['Up to date', `Base-1 ${state.version} is up to date`, 'ghost', true]
+      : fresh ? ['Up to date', `Horizon ${state.version} is up to date`, 'ghost', true]
       : u.result ? ['Check again', "Couldn't check for updates. Check again", 'ghost', false]
       : ['Check for updates', 'Check for updates', 'ghost', false];
     b.hidden = false; b.textContent = label; b.disabled = off;
@@ -247,10 +247,10 @@
   // Quit asks first: the first press turns it into Confirm for 4 s, the second quits.
   const quitB = $('head-quit');
   let quitTimer = 0;
-  const unarmQuit = () => { clearTimeout(quitTimer); quitB.setAttribute('aria-pressed', 'false'); quitB.setAttribute('aria-label', 'Quit Base-1'); };
+  const unarmQuit = () => { clearTimeout(quitTimer); quitB.setAttribute('aria-pressed', 'false'); quitB.setAttribute('aria-label', 'Quit Horizon'); };
   quitB.addEventListener('click', () => {
     if (quitB.getAttribute('aria-pressed') === 'true') { unarmQuit(); act('quit'); return; }
-    quitB.setAttribute('aria-pressed', 'true'); quitB.setAttribute('aria-label', 'Confirm: quit Base-1');
+    quitB.setAttribute('aria-pressed', 'true'); quitB.setAttribute('aria-label', 'Confirm: quit Horizon');
     quitTimer = setTimeout(unarmQuit, 4000);
   });
   const closeB = $('head-close');
@@ -266,7 +266,7 @@
     $('navbtn')?.classList.toggle('flag', !!document.querySelector('.navi.flag'));
   }
 
-  // ---------------------------------------------------------------- live Roamies
+  // ---------------------------------------------------------------- live Horizon
   // The same LED renderer as on the desktop and in the setup guide, drawn small: one in the header (the Roamie
   // you have, reacting to what's going on). One loop draws them all,
   // only while the panel is up and each canvas is on screen.
@@ -337,7 +337,7 @@
   // The header's Roamie: your look, reacting to what's going on. A short line beside it when something changes.
   // The same size and detail as the look tiles (fewer dots than that and the faces turn to noise).
   const avatar = liveRoamie($('avatar'), 100, 74, { y: 0.55 });
-  const QUIPS = { jarvis: 'Base-1 online.' };
+  const QUIPS = { jarvis: 'Horizon online.' };
   let quipTimer = 0, seen = { look: null, update: null, opened: 0 };
   function quip(text, secs = 2.6) {
     const q = $('saying'), n = $('by');
@@ -351,18 +351,18 @@
     if (seen.look && state.look !== seen.look) { avatar.setLook(state.look); avatar.act('wave'); quip(QUIPS[state.look] ?? 'Hi!'); }
     else avatar.setLook(state.look);
     avatar.setForm(state.size);
-    if (state.update.available && state.update.available !== seen.update && seen.look) { avatar.act('hype'); quip(`Roamies ${state.update.available} is here!`); }
+    if (state.update.available && state.update.available !== seen.update && seen.look) { avatar.act('hype'); quip(`Horizon ${state.update.available} is here!`); }
     seen.look = state.look; seen.update = state.update.available;
   }
 
   // ---------------------------------------------------------------- Home
-  // Home is a command surface rather than a pile of settings: what Base-1 is doing right now and which
+  // Home is a command surface rather than a pile of settings: what Horizon is doing right now and which
   // model answers, one big place to ask it anything, the shortcuts into it, then what it did lately and
   // what it has used. The section list itself lives behind the button in the corner.
   function home() {
     return [homeHero(), recentList(), usageGroup()].flat();
   }
-  // The top block, opened right up: what Base-1 is doing and which model answers share one quiet line,
+  // The top block, opened right up: what Horizon is doing and which model answers share one quiet line,
   // a greeting sets the tone, and the field is a line to write on rather than a box — with the
   // shortcuts as plain words under it. Pressing the field opens the box on the desktop with the caret
   // already in it; askKeys (a tap of two modifier keys) is shown on it so it can be learnt from here.
@@ -598,7 +598,7 @@
   }
   // How-tos I learned (by asking me to remember how, or on my own after a long task that worked). View opens the file;
   // Remove, like the other Abilities tabs (Forget is for what I remember about them).
-  // Two ways to get one in: bring it in from a link, a repo or a skills.sh page, or have Base-1 write it from
+  // Two ways to get one in: bring it in from a link, a repo or a skills.sh page, or have Horizon write it from
   // something you just showed it. Both open the ask box with the sentence already written.
   function skillList() {
     const k = state.skills ?? [];
@@ -617,7 +617,7 @@
         btn(ui.imp ? 'Close' : 'Import skill', () => { ui.imp = !ui.imp; disarm(); render('skill-import'); },
           { k: 'skill-import', aria: ui.imp ? 'Close the import field' : 'Import a skill from a link, a repo or a skills.sh page' }),
         btn('Create with Base', () => act(`tell:${encodeURIComponent('Remember how to do this: ')}`, true),
-          { k: 'skill-create', aria: 'Have Base-1 write a skill from something you just did' })),
+          { k: 'skill-create', aria: 'Have Horizon write a skill from something you just did' })),
       ui.imp ? el('div', { className: 'keyform', 'data-anim': 'skill-import' },
         el('span', { className: 'px field' },
           el('input', { type: 'text', id: 'skill-src', placeholder: 'github.com/you/repo, a link, or a skills.sh page',
@@ -764,7 +764,7 @@
         el('span', { className: 'acct-name' }, p.label, p.on ? el('span', { className: 'led on', role: 'img', 'aria-label': p.method === 'local' ? 'Connected' : 'Signed in', 'data-tip': p.method === 'local' ? 'Connected' : 'Signed in' }) : null),
         p.on ? el('span', { className: 'row-btns' },
           p.key ? changeKey(p) : null,
-          ui.key === p.id ? null : armed(p.signedIn && !p.keySaved ? 'Sign out' : 'Remove', 'Confirm', `signout:${p.id}`, `signout:${p.id}`, `Remove ${p.label} from Roamies`))
+          ui.key === p.id ? null : armed(p.signedIn && !p.keySaved ? 'Sign out' : 'Remove', 'Confirm', `signout:${p.id}`, `signout:${p.id}`, `Remove ${p.label} from Horizon`))
           : state.loggingIn === p.id ? el('span', { className: 'waiting', textContent: 'Signing in…' })
           : p.method === 'oauth' ? (p.key ? el('span', { className: 'links' }, signIn(p), addKey(p)) : signIn(p))
           : addKey(p)),
@@ -1068,8 +1068,8 @@
           el('p', { className: 'sub', textContent: 'Mic waits for you' }),
           picks('Mic waits for you', v.listenChoices.map((s) => [String(s), `${s} s`]), String(v.listenSecs), (x) => act(`listensecs:${x}`), 'listensecs')) : null,
         toggle('Listen after reminders', needs('Mic opens after a reminder, so you can say “snooze 10 minutes”.'), v.snoozeListen, () => act('snoozelisten'), 'snoozelisten'),
-        v.wake ? toggle('Wake word', needs(`Say “Hey ${v.wakeName || 'Roamies'}” to talk. Mic stays on.`), v.wakeWord, () => act('wakeword'), 'wakeword') : null,
-        v.wake ? el('div', { className: 'setting' }, el('span', {}, 'Wake word name', el('small', { textContent: `Hey ${v.wakeName || 'Roamies'}` })),
+        v.wake ? toggle('Wake word', needs(`Say “Hey ${v.wakeName || 'Horizon'}” to talk. Mic stays on.`), v.wakeWord, () => act('wakeword'), 'wakeword') : null,
+        v.wake ? el('div', { className: 'setting' }, el('span', {}, 'Wake word name', el('small', { textContent: `Hey ${v.wakeName || 'Horizon'}` })),
           link('Change', () => act('wakename'), { k: 'wakename', aria: 'Change the wake word name' })) : null),
     ];
   }
@@ -1131,7 +1131,7 @@
           armed('Remove', 'Confirm', `job:remove:${j.id}`, `job:remove:${j.id}`, `Remove ${j.title}`))))) : el('p', { className: 'empty', textContent: 'No scheduled jobs yet.' }));
   }
   // ---------------------------------------------------------------- Connections
-  // There is nothing to browse here: say what you want connected and Base-1 finds the server, asks for
+  // There is nothing to browse here: say what you want connected and Horizon finds the server, asks for
   // the sign-in and does the rest. One line into the ask box, and Enter is all that is left.
   function appsTab() {
     return {
@@ -1139,7 +1139,7 @@
         group('Connect something', 'Say what you want connected and I\u2019ll take it from there.', null,
           el('div', { className: 'actions' },
             btn('Tell Base what you wanna connect', () => act('askconnect', true),
-              { kind: 'primary', k: 'askconnect', aria: 'Ask Base-1 to connect an app or service' }))),
+              { kind: 'primary', k: 'askconnect', aria: 'Ask Horizon to connect an app or service' }))),
       ],
       foot: null,
     };
@@ -1194,12 +1194,12 @@
     return group('Tell Base', hint, null,
       el('div', { className: 'actions' },
         examples.map((x) => btn(x, () => say(x), { k: `tell:${x}`, title: `Ask: ${x}` })),
-        btn('Write your own…', () => say(''), { kind: 'primary', k: 'tell', aria: 'Ask Base-1 to change a setting' })));
+        btn('Write your own…', () => say(''), { kind: 'primary', k: 'tell', aria: 'Ask Horizon to change a setting' })));
   }
   // The same offer, one line, in the head of the pages that have no room for the whole group.
   function tellLink() {
     return link('Tell Base', () => act('tell:', true),
-      { k: 'tell', aria: 'Ask Base-1 to change a setting', title: 'Say the change instead of hunting for it' });
+      { k: 'tell', aria: 'Ask Horizon to change a setting', title: 'Say the change instead of hunting for it' });
   }
   // What I may do, and when I start — with the island's own controls folded in (the panel IS the dynamic
   // island): how the capsule is drawn when it's picked, a shape for the panel to start from, then the
@@ -1236,7 +1236,7 @@
         islandRange('Top sheen', 'The soft light across the top of the glass.', 'sheen', 0, 100, '%'),
         islandRange('Ring glow', 'The cool hairline drawn around the panel.', 'ring', 0, 100, '%')),
       tellBase('Anything on these pages, said out loud or typed — the panel is drawn here too.',
-        ['Turn on sound effects', 'Allow file edits and commands', 'Open Base-1 at login',
+        ['Turn on sound effects', 'Allow file edits and commands', 'Open Horizon at login',
           'Make the island look like a Mac', 'Round the corners more']),
     ];
   }
@@ -1336,7 +1336,7 @@
   // Picking a section shuts the window and leaves the focus on the button that opened it.
   for (const t of TABS) navi(t).addEventListener('click', () => { show(t); openMenu(false); navBtn.focus(); });
   // The current section is lit; every section you've walked past stays in the list, greyed but visible
-  // (seen), the rest quiet. The frame carries data-tab for per-section looks (Home's big Base-1).
+  // (seen), the rest quiet. The frame carries data-tab for per-section looks (Home's big Horizon).
   const walked = new Set();
   function markPills(name = tab) {
     document.getElementById('frame').dataset.tab = name;
@@ -1455,7 +1455,7 @@
 
   // ---------------------------------------------------------------- browser preview
   function preview() {
-    document.title = 'Base-1 panel (preview with sample data)';
+    document.title = 'Horizon panel (preview with sample data)';
     const at = Date.now(), q = new URLSearchParams(location.search);
     const CLAUDE_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'];
     const s = {
@@ -1495,7 +1495,7 @@
         { at: at - 8e3, kind: 'ask', text: 'tidy up the downloads folder', reply: 'Going through it now — ',
           steps: ['List the folder', 'Sort by type', 'Move the old ones out of the way'], did: ['Listed your downloads'], ms: 0, ok: null },
         { at: at - 30e3, kind: 'ask', text: "what's a good name for the new release?",
-          reply: "Base-1 reads well: short, ownable, and it keeps the version in the name. The only other I'd keep in mind is Roamies, which is what the app is called on screen.",
+          reply: "Horizon reads well: short, ownable, and it keeps the version in the name. The only other I'd keep in mind is Horizon, which is what the app is called on screen.",
           steps: ['Check the names already in use', 'Pick three short ones', 'Say why each works'],
           did: ['Searched the web', 'Read 4 results'], ms: 8200, ok: true },
         { at: at - 4 * 60e3, kind: 'ask', text: 'what does this error mean', reply: '',
@@ -1510,7 +1510,7 @@
       usageHistory: [8, 0, 12, 41, 27, 5, 0, 19, 64, 38, 22, 0, 47, 31].map((k, i) => ({ day: new Date(at - (13 - i) * 864e5).toLocaleDateString('en-CA'), tokens: k * 1000, requests: Math.round(k / 2) })),
       usageTotals: { week: { tokens: 1_420_000, requests: 141 }, month: { tokens: 2_310_000, requests: 230 } },
       trustAll: false,
-      facts: [{ id: 'f1', text: 'Prefers short answers in the morning' }, { id: 'f2', text: 'Working on the Roamies 1.0 launch, due end of month' }, { id: 'f3', text: 'Has a cat called Miso' }],
+      facts: [{ id: 'f1', text: 'Prefers short answers in the morning' }, { id: 'f2', text: 'Working on the Horizon 1.0 launch, due end of month' }, { id: 'f3', text: 'Has a cat called Miso' }],
       commitments: [{ id: 'c1', text: 'Send the launch email', when: 'Fri 7 Nov, 10:00', overdue: false }, { id: 'c2', text: 'Book the dentist', when: 'Mon 3 Nov, 09:00', overdue: true }],
       jobs: [{ id: 'j1a2b3c', title: 'Tech news', paused: false, next: 'Thu 6 Nov, 08:00', repeat: 'weekdays', last: 'Last: Summed up 6 stories on AI chips and a Mac update', bad: false },
         { id: 'j4d5e6f', title: 'Tidy Downloads', paused: true, next: 'Paused', repeat: 'Fri', last: "Didn't run: Allow File Edits & Commands is off", bad: true }],
@@ -1520,7 +1520,7 @@
         { name: 'notion', remote: true, where: 'https://mcp.notion.com/mcp', enabled: true, state: 'needs-login', toolCount: 0, error: 'Requires login.' },
         { name: 'everything', remote: false, where: 'npx -y @modelcontextprotocol/server-everything', enabled: true, state: 'error', toolCount: 0, error: 'spawn npx ENOENT' },
         { name: 'files', remote: false, where: 'npx -y @modelcontextprotocol/server-filesystem ~/Desktop', enabled: false, state: 'off', toolCount: 0, error: null }],
-      name: 'Base-1', look: 'jarvis', looks: [['jarvis', 'Base-1']],
+      name: 'Horizon', look: 'jarvis', looks: [['jarvis', 'Horizon']],
       size: 'default', sizes: [['default', 'Default'], ['small', 'Small'], ['cursor', 'Cursor']],
       replies: 'voice', fishKey: true, fishModel: 'drama-3', fishFree: false,
       // ?tts=gemini: Gemini as the voice, its key saved.

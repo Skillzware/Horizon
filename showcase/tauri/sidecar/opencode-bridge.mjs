@@ -1,7 +1,7 @@
-// Base-1's bridge to the OpenCode app on this computer: a stdio MCP server (no dependencies) that
+// Horizon's bridge to the OpenCode app on this computer: a stdio MCP server (no dependencies) that
 // turns the "OpenCode" connection into the desktop app's local HTTP API. OpenCode blocks its free
 // models to every client except itself, so the only way to use them from here is to drive the app —
-// this does that: Base-1 prompts a session, OpenCode runs it on its own keys, and the reply comes
+// this does that: Horizon prompts a session, OpenCode runs it on its own keys, and the reply comes
 // back through the connection.
 //
 // Discovery: OPENCODE_URL overrides; otherwise the app's local server is found by asking the OS
@@ -173,7 +173,7 @@ const TOOLS = [
   {
     name: 'ask',
     // Not read-only on purpose: OpenCode runs its own agent, which can edit files and run commands
-    // on this computer (it asks in its own window when unsure), so Base-1 confirms each call.
+    // on this computer (it asks in its own window when unsure), so Horizon confirms each call.
     description: 'Send a prompt to the OpenCode app on this computer and wait for its reply — OpenCode runs it on its own keys, so its free models (opencode/mimo-v2.6-flash-free and friends) work here, which they do from no other client. With session_id and no prompt: waits for that session\'s current run and returns its latest reply. New sessions take model ("provider/id" or a bare id), directory (a working folder, so OpenCode works on those files) and title. Replies can take minutes; progress is reported while OpenCode works.',
     inputSchema: {
       type: 'object',

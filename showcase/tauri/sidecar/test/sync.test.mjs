@@ -171,11 +171,11 @@ assert.deepEqual(checkFolder('~/Cloud', TMP), { ok: true, dir: path.join(TMP, 'C
   assert.ok(!tooMuchGone(back) && Object.keys(back.out.tombs).length === 0, 'and nothing is deleted anywhere');
 }
 
-// The store says when memory couldn't be read (trusted: false) or came from a newer Roamies (readOnly).
+// The store says when memory couldn't be read (trusted: false) or came from a newer Horizon (readOnly).
 {
   const fresh = async (name, files = {}) => {
     process.env.ROAMIES_DATA_DIR = path.join(TMP, name);
-    const dir = path.join(TMP, name, 'Roamies', 'Data');
+    const dir = path.join(TMP, name, 'Horizon', 'Data');
     fs.mkdirSync(dir, { recursive: true });
     for (const [n, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, n), text);
     return (await import(`../store.mjs?${name}`)).syncSnapshot();
@@ -188,7 +188,7 @@ assert.deepEqual(checkFolder('~/Cloud', TMP), { ok: true, dir: path.join(TMP, 'C
   assert.equal(broken.trusted, false, 'unreadable, backup too');
   assert.equal(broken.commitments.length, 0);
   const newer = await fresh('newer', { 'memory.json': JSON.stringify({ version: 2, commitments: [] }) });
-  assert.ok(newer.readOnly && !newer.trusted, 'memory from a newer Roamies');
+  assert.ok(newer.readOnly && !newer.trusted, 'memory from a newer Horizon');
   delete process.env.ROAMIES_DATA_DIR;
 }
 console.log('sync tests: passed');

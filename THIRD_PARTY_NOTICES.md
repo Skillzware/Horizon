@@ -1,6 +1,6 @@
 # Third-party notices
 
-Base-1 is licensed under [AGPL-3.0](LICENSE). It builds on the components below, each under its own license.
+Horizon is licensed under [AGPL-3.0](LICENSE). It builds on the components below, each under its own license.
 
 | Component | How it's used | License |
 | --------- | ------------- | ------- |

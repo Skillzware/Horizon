@@ -1,4 +1,4 @@
-// Base-1's look for the sidekick: the icon itself. A soft-cornered blue tile with two line eyes, written as
+// Horizon's look for the sidekick: the icon itself. A soft-cornered blue tile with two line eyes, written as
 // LED cells — a solid face lit from the top left, with the eyes cut out of the light so they read black
 // against it. It breathes, squashes on a bounce, blinks, squints when it's sleepy, leans its eyes in when
 // it's angry, follows the cursor with its gaze and sweeps it while it thinks; the voice pulses the tile.

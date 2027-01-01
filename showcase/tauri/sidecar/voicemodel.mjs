@@ -2,7 +2,7 @@
 // huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx), pinned to one commit and checked by SHA-256.
 // Downloaded once into the user's local app data; interrupted downloads resume where they stopped.
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -22,7 +22,14 @@ export const totalBytes = (model = MODEL) => model.files.reduce((n, f) => n + f.
 export const sizeLabel = (model = MODEL) => `${Math.round(totalBytes(model) / 1e6)} MB`;
 
 export function modelDir(model = MODEL) {
-  const root = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Roamies') : dataPaths().dir;
+  const home = process.env.LOCALAPPDATA;
+  const root = home ? path.join(home, 'Horizon') : dataPaths().dir;
+  // The model downloaded under the old folder name moves across the first time this runs: 670 MB is not worth
+  // downloading again. (If the move fails — a file lock — the next run tries it again.)
+  if (home) {
+    const from = path.join(home, 'Roamies', 'models'), to = path.join(root, 'models');
+    if (existsSync(from) && !existsSync(to)) { try { mkdirSync(root, { recursive: true }); renameSync(from, to); } catch { /* next run */ } }
+  }
   return path.join(root, 'models', model.id);
 }
 

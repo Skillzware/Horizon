@@ -1,12 +1,12 @@
 [package]
-name = "base"
+name = "horizon"
 version = "1.0.0"
 edition = "2021"
 # src/bin holds the Linux overlay host too; the Tauri CLI needs to know which binary is the app.
-default-run = "base"
+default-run = "horizon"
 license = "AGPL-3.0-only"
-description = "Base-1: AI desktop companions"
-repository = "https://github.com/Skillzware/Base-1"
+description = "Horizon: AI desktop companions"
+repository = "https://github.com/Skillzware/Horizon"
 
 [build-dependencies]
 tauri-build = { version = "=2.7.5", features = [] }

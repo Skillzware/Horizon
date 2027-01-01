@@ -532,6 +532,20 @@ console.log('safety loophole tests: passed');
   console.log('safety (data folder) tests: passed');
 }
 
+// The folder the data moved to (~/Horizon, datadir.mjs) is protected the same way as ~/Roamies, which stays
+// protected too — the old folder is kept as a backup.
+{
+  const H = '/Users/k', WH = 'C:\\Users\\ken';
+  assert.equal(checkWrite('~/Horizon/Data/settings.json', H).level, BLOCK);
+  assert.equal(checkWrite('C:\\Users\\ken\\Horizon\\Data\\settings.json', WH).level, BLOCK, 'on Windows too');
+  assert.equal(checkRead('~/Horizon/Data/secrets.json', H).level, BLOCK, 'the Windows key store');
+  assert.equal(checkRead('~/Horizon/Data/logs/2026-12-30.log', H).level, SAFE, 'reading its own logs is fine');
+  assert.equal(checkWrite('~/Horizon/Skills/x/SKILL.md', H).level, BLOCK);
+  assert.equal(checkWrite('~/Horizon/Agents/a/files/x.md', H).level, SAFE, 'agents still save their work');
+  assert.equal(checkWrite('~/Horizon/Database/x.md', H).level, SAFE, 'only the Data folder itself');
+  console.log('safety (Horizon data folder) tests: passed');
+}
+
 // Commands built to make a regex backtrack for ages (CodeQL js/redos) are still read straight away.
 {
   const t0 = performance.now();
