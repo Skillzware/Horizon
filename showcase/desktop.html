@@ -34,9 +34,9 @@
     /* Never selectable: a stray triple-click or Select All tints a selected canvas solid grey over its whole box. */
     -webkit-user-select: none; user-select: none; }
   canvas:active { cursor: grabbing; }
-  /* The voice cloud (⌃⌥): a scalloped cloud that pops out of the top edge of the screen with Horizon's gradient
-     cursor in it, and the island's mini capsule waits just below it saying Listening. In type-to-ask it parks
-     on the left while the island's typing bar stays at the top of the screen. */
+  /* The voice cloud (⌃⌥): the blob art (assets/cloud.png, background cut out, cursor baked in) pops out of
+     the top edge of the screen, and the island's mini capsule waits just below it saying Listening. In
+     type-to-ask it parks on the left while the island's typing bar stays at the top of the screen. */
   #speak {
     position: fixed; z-index: 10; box-sizing: border-box; width: 80px; height: 80px;
     transform: translate(-50%, -50%) translateY(-140%); opacity: 0; visibility: hidden; pointer-events: none;
@@ -48,29 +48,14 @@
   #speak .spk-in { display: block; width: 100%; height: 100%; transform: scale(var(--spk, 1)); transition: transform 0.15s ease; }
   #speak .spk-cloud { display: block; width: 100%; height: 100%; overflow: visible;
     filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 5px 14px rgba(90, 130, 255, 0.45)); }
-  /* Horizon's own cursor (the provided asset, no eyes): already dark blue, so only a soft shadow under it. */
-  #speak .spk-mark { position: absolute; left: 50%; top: 52%; height: 24px; width: auto; transform: translate(-50%, -50%);
-    filter: drop-shadow(0 1px 2px rgba(0, 8, 30, 0.45)); }
   @media (prefers-reduced-motion: reduce) { #speak, #speak.on { transition: none; } }
 </style>
 </head>
 <body>
 <canvas id="stage" aria-label="Horizon roaming the desktop"></canvas>
-<div id="speak" aria-hidden="true"><span class="spk-in"><svg class="spk-cloud" viewBox="0 0 100 100" aria-hidden="true">
-  <defs>
-    <linearGradient id="spkBase" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#7b5cff"/>
-    </linearGradient>
-    <!-- The app's own gradient fills the cloud (the solid one underneath shows if the image is slow). -->
-    <pattern id="spkGrad" patternUnits="userSpaceOnUse" width="100" height="100">
-      <rect width="100" height="100" fill="url(#spkBase)"/>
-      <image href="assets/gradient.jpg" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>
-    </pattern>
-  </defs>
-  <!-- Ten round lobes on a circle (r 34), each a near-semicircle bulging out of the seam: the flower shape. -->
-  <path d="M50 16 A10.6 10.6 0 0 1 70 22.5 A10.6 10.6 0 0 1 82.3 39.5 A10.6 10.6 0 0 1 82.3 60.5 A10.6 10.6 0 0 1 70 77.5 A10.6 10.6 0 0 1 50 84 A10.6 10.6 0 0 1 30 77.5 A10.6 10.6 0 0 1 17.7 60.5 A10.6 10.6 0 0 1 17.7 39.5 A10.6 10.6 0 0 1 30 22.5 A10.6 10.6 0 0 1 50 16 Z"
-    fill="url(#spkGrad)" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
-</svg></span><img class="spk-mark" src="assets/cursor.png" alt=""></div>
+<!-- The blob is the user's own art (assets/cloud.png): the blue gradient background is cut out, so only the
+     black-outlined flower and its cursor remain, and it carries the mic-level glow of .spk-cloud below. -->
+<div id="speak" aria-hidden="true"><span class="spk-in"><img class="spk-cloud" src="assets/cloud.png" alt=""></span></div>
 <script src="roamies/core.js"></script>
 <script src="roamies/markdown.js"></script>
 <script src="roamies/sfx.js"></script>
