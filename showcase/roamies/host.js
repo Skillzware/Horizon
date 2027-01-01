@@ -130,9 +130,9 @@
     if (ask) finishAsk(null);
     const choices = Array.isArray(m.choices) && m.choices.length ? m.choices.map(String) : null;
     // Type-to-ask — and anything else typed (a pasted key): a box in the island, same feel as the voice take (the
-    // flag holds the capsule open the way voiceCap does), floated to the middle of the screen with the cloud
-    // parked on the left. The hidden field still collects the keys; set() mirrors them into the island live (a
-    // mask shows only how long what was pasted is).
+    // flag holds the capsule open the way voiceCap does), at the top of the screen with the cloud parked on the
+    // left. The hidden field still collects the keys; set() mirrors them into the island live (a mask shows only
+    // how long what was pasted is).
     if (!choices && Roamie.notch) {
       typeCap = true;
       endTalk();
@@ -221,7 +221,7 @@
   // and type-to-ask all happen in the capsule — at the top of the screen, whatever the "Where I appear" setting
   // says. Voice mode (⌃⌥) plays there too: the island pops out with the Horizon mark and the live waveform, the
   // cloud (desktop.html #speak) pops out of the top edge above it, and it folds back in when the take is done.
-  // Type-to-ask opens its typing box there too (typeCap), floated to the middle of the screen while it's open.
+  // Type-to-ask opens its typing box there too (typeCap), at the top of the screen while it's open.
   // Each stays on for the whole turn; notch.js calls _onClose when the capsule really goes away, which drops the
   // flags again.
   let voiceCap = false, typeCap = false;
@@ -236,7 +236,7 @@
   }
   // The voice cloud (desktop.html #speak): while the mic is open it pops out of the top edge with Horizon's
   // cursor in it, and the island's mini capsule waits just below it, saying Listening. In type-to-ask it parks
-  // on the left while the island's typing bar floats in the middle of the screen. It leaves the moment there is
+  // on the left while the island's typing bar stays at the top of the screen. It leaves the moment there is
   // a reply to show (final), nothing was heard (idle), an error, or the agent starts.
   // Looked up on use: the page always has the element, but the tests run this file without one.
   let speakEl = null;
@@ -254,11 +254,10 @@
       el.style.top = `${CLOUD_TOP + CLOUD_H / 2}px`;
       N()?.anchor?.('stack', CLOUD_TOP + CLOUD_H + 10);
     } else {
-      // Parked on the left while the typing bar takes the middle of the screen.
+      // Parked on the left while the island's typing bar stays at the top of the screen.
       el.classList.add('park');
       el.style.left = '78px';
       el.style.top = '50%';
-      N()?.anchor?.('center');
     }
     void el.offsetWidth; // the start state commits before it comes on
     el.classList.add('on');

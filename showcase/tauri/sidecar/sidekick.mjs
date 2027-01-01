@@ -2502,8 +2502,8 @@ function shellAnswer(m) {
   if (done) { shellCalls.delete(m.id); done(m); }
 }
 
-// Type to ask: a typing box in the island, floated to the middle of the screen with the voice cloud parked on
-// the left (bar: the overlay's ask-bar.js is the fallback where there is no island — tests), from the Ask button,
+// Type to ask: a typing box in the island at the top of the screen, with the voice cloud parked on the left
+// (bar: the overlay's ask-bar.js is the fallback where there is no island — tests), from the Ask button,
 // the tray, roamies --ask, or a tap of the typing shortcut. That tap opens it, or closes it when it's open, and
 // what's sent from it interrupts a reply that's still running, as talking over it does.
 let barAsk = null;

@@ -34,9 +34,9 @@
     /* Never selectable: a stray triple-click or Select All tints a selected canvas solid grey over its whole box. */
     -webkit-user-select: none; user-select: none; }
   canvas:active { cursor: grabbing; }
-  /* The voice cloud (⌃⌥): a scalloped cloud that pops out of the top edge of the screen with Horizon's cursor in
-     it, and the island's mini capsule waits just below it saying Listening. In type-to-ask it parks on the left
-     while the island's typing bar takes the middle of the screen. */
+  /* The voice cloud (⌃⌥): a scalloped cloud that pops out of the top edge of the screen with Horizon's gradient
+     cursor in it, and the island's mini capsule waits just below it saying Listening. In type-to-ask it parks
+     on the left while the island's typing bar stays at the top of the screen. */
   #speak {
     position: fixed; z-index: 10; box-sizing: border-box; width: 120px; height: 96px;
     transform: translate(-50%, -50%) translateY(-140%); opacity: 0; visibility: hidden; pointer-events: none;
@@ -48,8 +48,8 @@
   #speak .spk-in { display: block; width: 100%; height: 100%; transform: scale(var(--spk, 1)); transition: transform 0.15s ease; }
   #speak .spk-cloud { display: block; width: 100%; height: 100%; overflow: visible;
     filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85)) drop-shadow(0 6px 18px rgba(90, 130, 255, 0.45)); }
-  /* Horizon's cursor: the same arrow as the marks, dark navy, no eyes. */
-  #speak .spk-mark { position: absolute; left: 50%; top: 54%; width: 40px; height: 40px; transform: translate(-50%, -50%);
+  /* Horizon's own gradient cursor (the provided asset, no eyes), small in the middle of the cloud. */
+  #speak .spk-mark { position: absolute; left: 50%; top: 54%; height: 26px; width: auto; transform: translate(-50%, -50%);
     filter: drop-shadow(0 2px 3px rgba(0, 8, 30, 0.5)); }
   @media (prefers-reduced-motion: reduce) { #speak, #speak.on { transition: none; } }
 </style>
@@ -63,9 +63,7 @@
   <!-- Eight scalloped lobes around an ellipse (rx 44, ry 32), each an arc bulging out of the seam. -->
   <path d="M104 48 A17 17 0 0 1 91.1 70.6 A17 17 0 0 1 60 80 A17 17 0 0 1 28.9 70.6 A17 17 0 0 1 16 48 A17 17 0 0 1 28.9 25.4 A17 17 0 0 1 60 16 A17 17 0 0 1 91.1 25.4 A17 17 0 0 1 104 48 Z"
     fill="url(#spkGrad)" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
-</svg></span><svg class="spk-mark" viewBox="0 0 24 24" aria-hidden="true">
-  <path d="M6 3 L18.6 14.4 L11.7 15.1 L15 21.5 L12.4 22.7 L9.1 16.2 L6 19.6 Z" fill="#0c1738" stroke="#050a1c" stroke-width="1" stroke-linejoin="round"/>
-</svg></div>
+</svg></span><img class="spk-mark" src="assets/cursor.png" alt=""></div>
 <script src="roamies/core.js"></script>
 <script src="roamies/markdown.js"></script>
 <script src="roamies/sfx.js"></script>

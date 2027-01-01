@@ -157,6 +157,9 @@
 /* desktop.html pins every canvas to the page's top-left (the sidekick's stage): not these. */
 .nc canvas { position: static; left: auto; top: auto; transform: none; will-change: auto; cursor: inherit; touch-action: auto; }
 .nc-globe { flex: none; width: 28px; height: 28px; image-rendering: pixelated; }
+/* The lens orb is the companion's face: while the island listens it stays out of the way (the wave and
+   "Listening" own the row then), keeping its slot so the pill doesn't jump. */
+.nc[data-mode="listen"] .nc-globe { visibility: hidden; }
 .nc-status { flex: none; display: flex; align-items: center; gap: 8px; color: var(--ink); text-shadow: 0 0 10px rgba(0, 30, 90, .55); white-space: nowrap; max-width: 300px;
   overflow: hidden; text-overflow: ellipsis; }
 .nc.full .nc-status { max-width: none; }
