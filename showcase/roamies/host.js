@@ -118,7 +118,9 @@
     typing(false);
     h.close(text);
     if (id) send({ type: 'answer', id, text });
-    // A typed request: the capsule comes out now, not when the brain gets round to starting the turn.
+    // A typed request: the cloud parks away and the capsule comes back to the top of the screen now, not when
+    // the brain gets round to starting the turn.
+    if (ask0?.island) speakOff();
     if (id && text && (ask0?.bar || ask0?.island) && notchOn()) N().begin();
   };
   const openAsk = (m) => {
@@ -126,16 +128,20 @@
     if (!a) return;
     if (away) comeBack(); // a question needs the answer it's about: bring back what it said first
     if (ask) finishAsk(null);
-    if (m.bar && !m.mask && !m.choices && Roamie.notch) {
-      // Type-to-ask: a box in the dynamic island, same feel as the voice take (the flag holds the capsule open the
-      // way voiceCap does). The hidden field still collects the keys; set() mirrors them into the island live.
+    const choices = Array.isArray(m.choices) && m.choices.length ? m.choices.map(String) : null;
+    // Type-to-ask — and anything else typed (a pasted key): a box in the island, same feel as the voice take (the
+    // flag holds the capsule open the way voiceCap does), floated to the middle of the screen with the cloud
+    // parked on the left. The hidden field still collects the keys; set() mirrors them into the island live (a
+    // mask shows only how long what was pasted is).
+    if (!choices && Roamie.notch) {
       typeCap = true;
       endTalk();
       field.value = m.value || '';
       field.type = 'text';
-      const h = Roamie.notch.typeBox(m.prompt || m.placeholder || '');
+      const h = Roamie.notch.typeBox(m.prompt || m.placeholder || '', { mask: !!m.mask });
       ask = { id: m.id, island: true, h, choices: null, sel: -1, label: null };
       h.set(field.value, field.value.length);
+      cloudShow('park');
       focusField();
       return;
     }
@@ -155,8 +161,7 @@
     // The question goes in the placeholder, so the bubble reads "Paste your API key…" until you type.
     const question = m.prompt || m.placeholder || '';
     // A yes/no: Allow answers yes, any other button no. The field only takes keys then (Y, N, Tab, arrows, Enter).
-    const choices = Array.isArray(m.choices) && m.choices.length ? m.choices.map(String) : null;
-    const h = capR() && choices && !m.mask
+    const h = capR() && choices
       ? N().prompt(question, choices, (i) => finishAsk(i === 0 ? 'yes' : null))
       : a.prompt({ placeholder: question, mask: m.mask, onPress: focusField, choices, onChoose: (i) => finishAsk(i === 0 ? 'yes' : null) });
     ask = { id: m.id, h, choices, sel: -1, label: null };
@@ -212,41 +217,63 @@
   const jobs = [];
   let current = null;
   const MOODS = { hype: 'happy', wave: 'happy', upset: 'annoyed', remind: 'concerned', motivate: 'determined' };
-  // Notch mode (notch.js): the turn plays in the capsule at the notch instead of beside the cursor.
-  // Voice mode (⌃⌥) always plays there too, whatever the setting: the Mac-style island pops out for the
-  // take with the Horizon mark and the live waveform, and folds back in when it's done. Type-to-ask opens
-  // its typing box there too (typeCap). Each stays on for the whole turn; notch.js calls _onClose when the
-  // capsule really goes away, which drops the flags again.
+  // The island (notch.js) is where everything plays: the roaming companion is gone, so the turn, the voice take
+  // and type-to-ask all happen in the capsule — at the top of the screen, whatever the "Where I appear" setting
+  // says. Voice mode (⌃⌥) plays there too: the island pops out with the Horizon mark and the live waveform, the
+  // cloud (desktop.html #speak) pops out of the top edge above it, and it folds back in when the take is done.
+  // Type-to-ask opens its typing box there too (typeCap), floated to the middle of the screen while it's open.
+  // Each stays on for the whole turn; notch.js calls _onClose when the capsule really goes away, which drops the
+  // flags again.
   let voiceCap = false, typeCap = false;
   const notchOn = () => voiceCap || typeCap || !!Roamie.notch?.enabled;
   // One place per setting: in notch mode everything (state and replies) is in the capsule.
   const capR = notchOn;
   const N = () => Roamie.notch;
   if (Roamie.notch) {
+    Roamie.notch.enabled = true; // the companion is gone: the island takes every turn from the first message on
     Roamie.notch._busy = () => responding;
     Roamie.notch._onClose = () => { voiceCap = false; typeCap = false; speakOff(); };
   }
-  // The speak circle (desktop.html #speak): while the mic is open it sits where the island is — a plain circle
-  // on the gradient with Horizon's cursor in it — and the capsule hides behind it (body.speak). It leaves the
-  // moment there is a reply to show (final), nothing was heard (idle), an error, or the agent starts.
+  // The voice cloud (desktop.html #speak): while the mic is open it pops out of the top edge with Horizon's
+  // cursor in it, and the island's mini capsule waits just below it, saying Listening. In type-to-ask it parks
+  // on the left while the island's typing bar floats in the middle of the screen. It leaves the moment there is
+  // a reply to show (final), nothing was heard (idle), an error, or the agent starts.
   // Looked up on use: the page always has the element, but the tests run this file without one.
   let speakEl = null;
   const speak = () => (speakEl ||= document.getElementById?.('speak') || null);
-  const speakOn = () => {
+  const CLOUD_TOP = 4, CLOUD_H = 96;
+  const cloudShow = (mode) => {
     const el = speak();
     if (!el) return;
-    const r = N().rect();
-    if (r) { el.style.left = `${Math.round(r[0] + r[2] / 2)}px`; el.style.top = `${Math.max(25, Math.round(r[1] + r[3] / 2))}px`; }
+    el.classList.remove('on');
+    el.style.setProperty('--spk', '1');
+    if (mode === 'stack') {
+      // Up at the top: the cloud out of the edge, the island waiting just under it.
+      el.classList.remove('park');
+      el.style.left = '50%';
+      el.style.top = `${CLOUD_TOP + CLOUD_H / 2}px`;
+      N()?.anchor?.('stack', CLOUD_TOP + CLOUD_H + 10);
+    } else {
+      // Parked on the left while the typing bar takes the middle of the screen.
+      el.classList.add('park');
+      el.style.left = '78px';
+      el.style.top = '50%';
+      N()?.anchor?.('center');
+    }
+    void el.offsetWidth; // the start state commits before it comes on
     el.classList.add('on');
     document.body.classList.add('speak');
   };
   const speakOff = () => {
+    N()?.anchor?.(null); // wherever it was waiting: the island goes back to the top of the screen
     const el = speak();
     if (!el) return;
     el.classList.remove('on');
     document.body.classList.remove('speak');
   };
-  // The mic level swells the circle a little while it listens.
+  // The take starts: the cloud pops out of the top edge and the island waits just under it, saying Listening.
+  const speakOn = () => cloudShow('stack');
+  // The mic level swells the cloud a little while it listens.
   const speakLevel = (v) => speak()?.style.setProperty('--spk', String(1 + Math.max(0, Math.min(1, +v || 0)) * 0.12));
   const toolWords = (anim) => {
     if (anim.tool === 'web') return webStatus(anim);
@@ -574,7 +601,7 @@
     else if (m.type === 'final') {
       heardText = true;
       if (notchOn()) { N().heard(m.text); N().think(); }
-      speakOff(); // the island opens with what was heard: the circle gives it the place back
+      speakOff(); // the island opens with what was heard: the cloud gives it the place back
       // Keep what was heard on screen until the agent starts thinking.
       if (listen) { listen.set(m.text).processing(); heard = listen; listen = null; }
       Roamie.sfx?.play('heard');
@@ -641,7 +668,9 @@
     if (m.kind === 'speech') { if (away) return; Roamie.voiceOut?.handle(m); return; } // plays on, even while it changes screens — unless it was sent away
     if (m.kind === 'volume') { Roamie.voiceOut?.setVolume(m.v); if (Roamie.sfx) Roamie.sfx.volume = m.v; return; }
     if (held) { held.q.push(m); return; }
-    if (m.kind === 'notch') { if (Roamie.notch) { Roamie.notch.enabled = !!m.on; if (m.style) Roamie.notch.style = m.style; if (m.skin) Roamie.notch.skin = m.skin; if (!m.on) { Roamie.notch.close(); speakOff(); } } return; }
+    // The companion is gone: "off" (beside the cursor) can't switch the island off — it comes back as the
+    // capsule, with no notch to widen out of either.
+    if (m.kind === 'notch') { if (Roamie.notch) { const style = !m.on ? 'drop' : m.style; Roamie.notch.enabled = true; if (style) Roamie.notch.style = style; if (m.skin) Roamie.notch.skin = m.skin; } return; }
     if (m.kind === 'sound') { if (Roamie.sfx) Roamie.sfx.enabled = m.on; return; }
     if (m.kind === 'size') { for (const t of Roamie.tiles ?? []) t.creature.setForm?.(m.size); return; }
     if (m.kind === 'look') {

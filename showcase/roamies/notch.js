@@ -334,9 +334,16 @@
   // The shape it should have now: open for a prompt or a reply (unless folded), else the slim one.
   // The card waits for the pill to split off the notch, and goes back in before the pill does.
   const want = () => (!st.retractT && st.liq?.dir !== 'out' && (st.prompt || ((st.text || st.trail) && !st.folded)) ? 'full' : 'compact');
+  // Where the island waits while something else has the screen: null = the top of the screen as usual, 'stack' =
+  // just under the voice cloud popped out of the edge (y), 'center' = the middle of the screen for the typing bar.
+  let yMode = null, yStack = 0;
+  const anchorAt = (s, y, h) => {
+    if (!yMode || s === 'rest') return y;
+    if (yMode === 'center') return Math.max(8, Math.round((innerHeight - h) / 2));
+    return Math.max(y, yStack);
+  };
   const apply = (s) => {
     if (drop()) return applyDrop(s);
-    el.style.setProperty('--y', '0px');
     const n = notch(), row = Math.max(n.h, 34);
     el.style.left = `calc(${n.x + n.w / 2}px - var(--w) / 2)`;
     el.style.setProperty('--row', `${row}px`);
@@ -357,12 +364,14 @@
     el.style.setProperty('--w', `${Math.round(w)}px`);
     el.style.setProperty('--h', `${Math.round(h)}px`);
     el.style.setProperty('--r', `${Math.round(r)}px`);
+    const y = anchorAt(s, 0, h);
+    el.style.setProperty('--y', `${Math.round(y)}px`);
     // The fillets only make sense against a real notch, or once there's a capsule to flow from.
     el.style.setProperty('--f', `${s === 'rest' && !n.real ? 0 : FILLET}px`);
     el.classList.toggle('compact', s === 'compact');
     el.classList.toggle('full', s === 'full');
     shape = s;
-    reserve(s === 'rest' ? 0 : Math.round(h + 10));
+    reserve(s === 'rest' ? 0 : Math.round(y + h + 10));
   };
   // Drop: at rest a pill hidden inside the notch (or above the top edge); out, a pill floating GAP below it.
   // Both skins float the same way now — the Mac one only holds its light back (the flush menu-bar window read
@@ -395,6 +404,7 @@
     el.style.setProperty('--w', `${Math.round(Math.min(w, innerWidth - 24))}px`);
     el.style.setProperty('--h', `${Math.round(h)}px`);
     el.style.setProperty('--r', `${Math.round(r)}px`);
+    y = anchorAt(s, y, h);
     el.style.setProperty('--y', `${Math.round(y)}px`);
     el.classList.toggle('compact', s === 'compact');
     el.classList.toggle('full', s === 'full');
@@ -410,7 +420,9 @@
   // The status slot (the waveform or the words) changes with a little motion: the old content lifts and blurs away,
   // the pill starts resizing for the new content at once, and the new content settles in once there's room for it.
   const statusEl = $('.nc-status');
-  const labelShown = (m) => m !== 'talk' && !(drop() && m === 'listen');
+  // The label rides with the waveform while listening now: the island says "Listening" under the voice cloud
+  // (the speak circle no longer covers it).
+  const labelShown = (m) => m !== 'talk';
   const looks = (m, words) => `${m === 'listen' || m === 'talk' || m === 'type' ? 'wave' : ''}|${labelShown(m) ? words : ''}`;
   // The status width a mode and words would take (laid out once, never painted).
   const statusWidthFor = (m, words) => {
@@ -1040,12 +1052,13 @@
     // take (cyan glow, the waveform and glows pulsing with each keystroke, the lens reacting to them). The host's
     // hidden field holds the real text; set() mirrors it here with the field's caret. close(sent) keeps the capsule
     // up for the turn that follows (the host calls begin() right after); close() with nothing sent folds it away.
-    typeBox(placeholder = '') {
+    // A mask (a pasted key) shows only how long it is — the bullets never leave the island.
+    typeBox(placeholder = '', { mask = false } = {}) {
       fresh();
       st.folded = false; st.lingerAt = 0; st.speech = null;
       // The placeholder rides in the status slot (like "Listening" does); the body holds only what's typed, with
       // the caret blinking in it even when it's still empty.
-      const me = { hint: String(placeholder || '') };
+      const me = { hint: String(placeholder || ''), mask: !!mask };
       st.prompt = me; // keeps the card out (want()) and other content from taking the box while it's open
       setMode('type', me.hint || 'Type your request');
       render(); show();
@@ -1053,9 +1066,10 @@
       return {
         set(text, caret) {
           if (st.prompt !== me) return;
-          const t = String(text ?? '');
-          if (t.length > lastLen) st.mic = 0.9; // a keystroke: the wave, the glows and the lens pulse with it
-          lastLen = t.length;
+          const real = String(text ?? '');
+          const t = me.mask ? '•'.repeat(real.length) : real;
+          if (real.length > lastLen) st.mic = 0.9; // a keystroke: the wave, the glows and the lens pulse with it
+          lastLen = real.length;
           st.text = t;
           st.caret = t ? clamp(caret ?? t.length, 0, t.length) : 0;
           render();
@@ -1072,6 +1086,14 @@
       };
     },
     close,
+    // Where the island waits while the voice cloud (stack) or the typing bar (center) has the screen: null puts
+    // it back at the top of the screen. y is where the stack waits — just under the cloud.
+    anchor(mode, y) {
+      yMode = mode || null;
+      if (y != null) yStack = y;
+      if (st.open) refit();
+      return yMode;
+    },
     rect: () => R.notchRect(),
     // The host says whether a turn is still going, so an answered prompt goes back to thinking instead of closing.
     _busy: null,

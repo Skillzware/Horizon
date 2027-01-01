@@ -34,7 +34,7 @@
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .14s cubic-bezier(.2, .8, .2, 1), visibility 0s .14s; }
 .ab.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .14s cubic-bezier(.2, .8, .2, 1); }
 .ab-in { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; background: rgba(5, 18, 20, .97); color: var(--ink); clip-path: var(--notch); }
-.ab-mark { flex: none; width: 13px; height: 14px; margin-top: 2px; background: url("assets/cursor-eyes.png") center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(77, 141, 255, 0.7)); }
+.ab-mark { flex: none; width: 13px; height: 14px; margin-top: 2px; background: url("assets/cursor.png") center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(77, 141, 255, 0.7)); }
 .ab-in .ab-text { display: block; flex: 1; min-width: 0; height: 18px; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0;
   resize: none; overflow-x: hidden; overflow-y: hidden; overflow-wrap: anywhere; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--line-hi) transparent; appearance: none; -webkit-appearance: none;

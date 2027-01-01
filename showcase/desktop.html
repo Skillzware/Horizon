@@ -34,25 +34,38 @@
     /* Never selectable: a stray triple-click or Select All tints a selected canvas solid grey over its whole box. */
     -webkit-user-select: none; user-select: none; }
   canvas:active { cursor: grabbing; }
-  /* The speak circle: while the mic is open (⌃⌥), up where the island sits — a plain circle on the gradient,
-     Horizon's cursor in the middle. The island's capsule gives it the place (body.speak) and comes back the
-     moment there is a reply to show. */
+  /* The voice cloud (⌃⌥): a scalloped cloud that pops out of the top edge of the screen with Horizon's cursor in
+     it, and the island's mini capsule waits just below it saying Listening. In type-to-ask it parks on the left
+     while the island's typing bar takes the middle of the screen. */
   #speak {
-    position: fixed; z-index: 10; box-sizing: border-box; width: 50px; height: 50px; border-radius: 50%;
-    background: url("assets/gradient.jpg") center / cover no-repeat;
-    box-shadow: 0 4px 16px rgba(4, 10, 40, 0.5), 0 0 24px rgba(77, 141, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    transform: translate(-50%, -50%) scale(0.6); opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.3, 1.35, 0.5, 1), visibility 0s 0.3s;
+    position: fixed; z-index: 10; box-sizing: border-box; width: 120px; height: 96px;
+    transform: translate(-50%, -50%) translateY(-140%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), visibility 0s 0.5s;
   }
-  #speak.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(var(--spk, 1)); transition: opacity 0.2s ease, transform 0.15s ease, visibility 0s; }
-  #speak::after { content: ""; position: absolute; inset: 11px; background: url("assets/cursor-eyes.png") center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 10, 0.55)); }
-  body.speak .nc.on { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { #speak { transition: none; } }
+  #speak.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%) translateY(0);
+    transition: opacity 0.2s ease, transform 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), visibility 0s; }
+  /* The mic level swells only the cloud, so the pop-out of the edge stays its own move. */
+  #speak .spk-in { display: block; width: 100%; height: 100%; transform: scale(var(--spk, 1)); transition: transform 0.15s ease; }
+  #speak .spk-cloud { display: block; width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85)) drop-shadow(0 6px 18px rgba(90, 130, 255, 0.45)); }
+  /* Horizon's cursor: the same arrow as the marks, dark navy, no eyes. */
+  #speak .spk-mark { position: absolute; left: 50%; top: 54%; width: 40px; height: 40px; transform: translate(-50%, -50%);
+    filter: drop-shadow(0 2px 3px rgba(0, 8, 30, 0.5)); }
+  @media (prefers-reduced-motion: reduce) { #speak, #speak.on { transition: none; } }
 </style>
 </head>
 <body>
 <canvas id="stage" aria-label="Horizon roaming the desktop"></canvas>
-<div id="speak" aria-hidden="true"></div>
+<div id="speak" aria-hidden="true"><span class="spk-in"><svg class="spk-cloud" viewBox="0 0 120 96" aria-hidden="true">
+  <defs><linearGradient id="spkGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#a5e4ff"/><stop offset="0.55" stop-color="#6fa9ff"/><stop offset="1" stop-color="#8f6bff"/>
+  </linearGradient></defs>
+  <!-- Eight scalloped lobes around an ellipse (rx 44, ry 32), each an arc bulging out of the seam. -->
+  <path d="M104 48 A17 17 0 0 1 91.1 70.6 A17 17 0 0 1 60 80 A17 17 0 0 1 28.9 70.6 A17 17 0 0 1 16 48 A17 17 0 0 1 28.9 25.4 A17 17 0 0 1 60 16 A17 17 0 0 1 91.1 25.4 A17 17 0 0 1 104 48 Z"
+    fill="url(#spkGrad)" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/>
+</svg></span><svg class="spk-mark" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M6 3 L18.6 14.4 L11.7 15.1 L15 21.5 L12.4 22.7 L9.1 16.2 L6 19.6 Z" fill="#0c1738" stroke="#050a1c" stroke-width="1" stroke-linejoin="round"/>
+</svg></div>
 <script src="roamies/core.js"></script>
 <script src="roamies/markdown.js"></script>
 <script src="roamies/sfx.js"></script>

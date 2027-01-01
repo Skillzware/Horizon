@@ -131,7 +131,8 @@ const DEFAULTS = {
   backups: false, // the master switch for backup models when one is at its limit or unavailable
   fallbacks: ['', ''], // backup models, in order, for when the default hits its usage limit (limits.mjs)
   efforts: {}, // how hard each model slot thinks: default, each heavy job, backup1, backup2 ('' = automatic, 'off', or a level)
-  notch: 'off', // where I appear: 'off' (beside the cursor, default), 'drop' (the capsule) or 'spread' (a Mac's notch; see notchMode)
+  notch: 'drop', // where I appear: 'drop' (the capsule, default) or 'spread' (a Mac's notch; see notchMode). 'off' —
+  // beside the cursor — is gone with the roaming companion: a saved 'off' maps to the capsule (notchMode).
   notchSkin: 'iphone', // how the capsule is drawn: 'iphone' (a pill floating under the edge, Dynamic Island style) or 'mac' (the same island, quiet light, reply inside)
   onboarded: false, onboardStep: 0, filesAsked: false, keys: DEFAULT_KEYS, muteWhileTalking: true, volume: 100, autoListen: false, listenEvery: false, listenSecs: 8, lite: false, wakeWord: false, setupVersion: 0, size: 'default', look: 'jarvis', introDone: false,
   replies: 'text', // 'voice': spoken (with Fish Audio or Gemini) as well as shown
@@ -345,11 +346,15 @@ const talkHow = () => (HOTKEYS_OK ? `Hold ${talkWords().replace('+', ' and ')}` 
 const talkHowLong = () => (HOTKEYS_OK ? `${talkHow()} while you talk` : 'Press your talk shortcut, talk, then press it again (or just pause)');
 const MAC = process.platform === 'darwin';
 // The capsule (notch.js in the overlay) on every desktop; its notch style only with a notched screen (macOS, notch_screen).
-// 'off' keeps me beside the cursor.
+// 'off' (beside the cursor) went with the roaming companion: a saved 'off' is the capsule now — the island takes
+// every turn, so it can never be switched off.
 let notchScreen = false;
-const notchMode = () => pickNotch({ notchScreen, pick: config.notch });
+const notchMode = () => {
+  const m = pickNotch({ notchScreen, pick: config.notch });
+  return m === 'off' ? 'drop' : m;
+};
 // Tells the overlay page where I appear (and how the capsule animates, and which way it is drawn).
-const notchUi = () => ui({ kind: 'notch', on: notchMode() !== 'off', style: notchMode() === 'off' ? 'spread' : notchMode(), skin: config.notchSkin === 'mac' ? 'mac' : 'iphone' });
+const notchUi = () => ui({ kind: 'notch', on: true, style: notchMode(), skin: config.notchSkin === 'mac' ? 'mac' : 'iphone' });
 // What the model is told about the computer. "darwin" alone left it using PC habits: Cmd+End (does nothing in Mac
 // text, so lines landed at the top) and GNU flags like cat -A that macOS doesn't have. Read once; it never changes mid-run.
 const macVersion = (() => { if (!MAC) return ''; try { return execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8', timeout: 2000 }).trim(); } catch { return ''; } })();
@@ -2497,9 +2502,10 @@ function shellAnswer(m) {
   if (done) { shellCalls.delete(m.id); done(m); }
 }
 
-// Type to ask: a text field beside the cursor (bar: the overlay's ask-bar.js), from the Ask button, the tray,
-// roamies --ask, or a tap of the typing shortcut. That tap opens it, or closes it when it's open, and what's sent
-// from it interrupts a reply that's still running, as talking over it does.
+// Type to ask: a typing box in the island, floated to the middle of the screen with the voice cloud parked on
+// the left (bar: the overlay's ask-bar.js is the fallback where there is no island — tests), from the Ask button,
+// the tray, roamies --ask, or a tap of the typing shortcut. That tap opens it, or closes it when it's open, and
+// what's sent from it interrupts a reply that's still running, as talking over it does.
 let barAsk = null;
 async function typeToAsk({ interrupt = false, value = '' } = {}) {
   warmUp();
