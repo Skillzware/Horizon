@@ -241,7 +241,7 @@
   // Looked up on use: the page always has the element, but the tests run this file without one.
   let speakEl = null;
   const speak = () => (speakEl ||= document.getElementById?.('speak') || null);
-  const CLOUD_TOP = 4, CLOUD_H = 96;
+  const CLOUD_TOP = 4, CLOUD_H = 80;
   const cloudShow = (mode) => {
     const el = speak();
     if (!el) return;
