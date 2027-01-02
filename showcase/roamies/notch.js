@@ -171,7 +171,8 @@
 /* The waveform: the agent's own voice while it speaks, the mic while it listens, a keystroke pulse while typing. */
 .nc-wave { display: none; width: 64px; height: 24px; }
 .nc[data-mode="listen"] .nc-wave, .nc[data-mode="talk"] .nc-wave, .nc[data-mode="type"] .nc-wave { display: block; }
-.nc[data-mode="talk"] .nc-label, .nc.drop[data-mode="listen"] .nc-label { display: none; }
+/* While it talks the wave owns the row; while it listens the mic wave and "Listening" show together. */
+.nc[data-mode="talk"] .nc-label { display: none; }
 /* Liquid: while it pours out of the notch or melts back in, a bridge of liquid glass (the goo layer below) joins the
    capsule to the notch; the capsule stays solid, its contents come in once it has split off. */
 .nc.drop.liquid .nc-row, .nc.drop.liquid .nc-skin { opacity: 0; transition: opacity .12s ease; }
