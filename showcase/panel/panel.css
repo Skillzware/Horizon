@@ -206,9 +206,9 @@ html, body { height: 100%; background: transparent; }
    back to normal size on every other section. */
 .frame[data-tab="home"] .who h1 { font-size: 32px; letter-spacing: -0.03em; text-shadow: none; }
 .head-text { min-width: 0; flex: 1; display: grid; }
-/* The Roamie stands on a small lit pad, glowing blue like the island. */
+/* The blob stands on the old lit pad, glowing blue like the island: aspect-true so the art doesn't stretch. */
 .avatar {
-  flex: none; width: 84px; height: 64px; margin-inline-end: -2px;
+  flex: none; width: 76px; height: 74px; margin-inline-end: -2px; object-fit: contain;
   background: radial-gradient(closest-side, rgba(77, 141, 255, 0.42), transparent 75%) 50% 93% / 78% 30% no-repeat;
 }
 /* Something it says (a new look, an update; not the setup guide's .quip bubble): in the status line's place for a moment. */

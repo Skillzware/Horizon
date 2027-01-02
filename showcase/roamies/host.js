@@ -130,8 +130,8 @@
     if (ask) finishAsk(null);
     const choices = Array.isArray(m.choices) && m.choices.length ? m.choices.map(String) : null;
     // Type-to-ask — and anything else typed (a pasted key): a box in the island, same feel as the voice take (the
-    // flag holds the capsule open the way voiceCap does), at the top of the screen with the cloud parked on the
-    // left. The hidden field still collects the keys; set() mirrors them into the island live (a mask shows only
+    // flag holds the capsule open the way voiceCap does), at the top of the screen with the cloud up there too.
+    // The hidden field still collects the keys; set() mirrors them into the island live (a mask shows only
     // how long what was pasted is).
     if (!choices && Roamie.notch) {
       typeCap = true;
@@ -234,31 +234,23 @@
     Roamie.notch._busy = () => responding;
     Roamie.notch._onClose = () => { voiceCap = false; typeCap = false; speakOff(); };
   }
-  // The voice cloud (desktop.html #speak): while the mic is open it pops out of the top edge with Horizon's
-  // cursor in it, and the island's mini capsule waits just below it, saying Listening. In type-to-ask it parks
-  // on the left while the island's typing bar stays at the top of the screen. It leaves the moment there is
-  // a reply to show (final), nothing was heard (idle), an error, or the agent starts.
+  // The voice cloud (desktop.html #speak): the user's own blob art. While the mic is open it pops out of the
+  // top edge and the island's mini capsule waits just below it, saying Listening; type-to-ask shows it the
+  // same way, with the typing bar under it. It leaves the moment there is a reply to show (final), nothing
+  // was heard (idle), an error, or the agent starts.
   // Looked up on use: the page always has the element, but the tests run this file without one.
   let speakEl = null;
   const speak = () => (speakEl ||= document.getElementById?.('speak') || null);
-  const CLOUD_TOP = 4, CLOUD_H = 80;
-  const cloudShow = (mode) => {
+  const CLOUD_TOP = 4, CLOUD_H = 64;
+  const cloudShow = () => {
     const el = speak();
     if (!el) return;
     el.classList.remove('on');
     el.style.setProperty('--spk', '1');
-    if (mode === 'stack') {
-      // Up at the top: the cloud out of the edge, the island waiting just under it.
-      el.classList.remove('park');
-      el.style.left = '50%';
-      el.style.top = `${CLOUD_TOP + CLOUD_H / 2}px`;
-      N()?.anchor?.('stack', CLOUD_TOP + CLOUD_H + 10);
-    } else {
-      // Parked on the left while the island's typing bar stays at the top of the screen.
-      el.classList.add('park');
-      el.style.left = '78px';
-      el.style.top = '50%';
-    }
+    // Up at the top, both for the voice take and for typing: the cloud out of the edge, the island under it.
+    el.style.left = '50%';
+    el.style.top = `${CLOUD_TOP + CLOUD_H / 2}px`;
+    N()?.anchor?.('stack', CLOUD_TOP + CLOUD_H + 10);
     void el.offsetWidth; // the start state commits before it comes on
     el.classList.add('on');
     document.body.classList.add('speak');

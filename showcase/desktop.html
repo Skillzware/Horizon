@@ -35,10 +35,10 @@
     -webkit-user-select: none; user-select: none; }
   canvas:active { cursor: grabbing; }
   /* The voice cloud (⌃⌥): the blob art (assets/cloud.png, background cut out, cursor baked in) pops out of
-     the top edge of the screen, and the island's mini capsule waits just below it saying Listening. In
-     type-to-ask it parks on the left while the island's typing bar stays at the top of the screen. */
+     the top edge of the screen, and the island's mini capsule waits just below it saying Listening. Type-to-
+     ask shows it the same way, with the typing bar just under it. */
   #speak {
-    position: fixed; z-index: 10; box-sizing: border-box; width: 80px; height: 80px;
+    position: fixed; z-index: 10; box-sizing: border-box; width: 64px; height: 64px;
     transform: translate(-50%, -50%) translateY(-140%); opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity 0.18s ease, transform 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), visibility 0s 0.5s;
   }

@@ -284,7 +284,8 @@
   // each size shows its own art (the full face, the small one, the pointer) at its real size next to the others.
   const ZOOM = 0.5, UNIT = 340;
   function liveRoamie(canvas, w, h, { look = 'classic', y = 0.56, form = 'default' } = {}) {
-    if (!window.Roamie?.ditherKit) return null;
+    // The header art is an <img> now (the blob), not a canvas: no mascot to animate, so nothing to draw.
+    if (!canvas?.getContext || !window.Roamie?.ditherKit) return null;
     const dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
@@ -346,12 +347,18 @@
     quipTimer = setTimeout(() => { q.classList.remove('on'); n.classList.remove('quiet'); }, secs * 1000);
   }
   function react() {
-    if (!avatar) return;
-    avatar.pose = state.busy ? 'think' : state.status.state === 'off' ? 'concerned' : null;
-    if (seen.look && state.look !== seen.look) { avatar.setLook(state.look); avatar.act('wave'); quip(QUIPS[state.look] ?? 'Hi!'); }
-    else avatar.setLook(state.look);
-    avatar.setForm(state.size);
-    if (state.update.available && state.update.available !== seen.update && seen.look) { avatar.act('hype'); quip(`Horizon ${state.update.available} is here!`); }
+    // The quips are the panel's own voice, so they fire whether or not the header art can animate.
+    const look = !!(seen.look && state.look !== seen.look);
+    const update = !!(state.update.available && state.update.available !== seen.update && seen.look);
+    if (avatar) {
+      avatar.pose = state.busy ? 'think' : state.status.state === 'off' ? 'concerned' : null;
+      if (look) { avatar.setLook(state.look); avatar.act('wave'); }
+      else avatar.setLook(state.look);
+      avatar.setForm(state.size);
+      if (update) avatar.act('hype');
+    }
+    if (look) quip(QUIPS[state.look] ?? 'Hi!');
+    if (update) quip(`Horizon ${state.update.available} is here!`);
     seen.look = state.look; seen.update = state.update.available;
   }
 
